@@ -1,0 +1,27 @@
+---
+title: 15 秒守护进程与 X11 应急恢复
+description: 进程外 dscale-watchdog 的事务回滚机制及无鼠标/TTY 应急恢复操作。
+module: 安全与恢复
+order: 5
+keywords: dscale-watchdog 回滚 15秒 tty ssh xrandr 黑屏 恢复
+---
+
+# 15 秒守护进程与 X11 应急恢复
+
+为了确保显示变换绝不会导致用户被困在无法点击的画面中，DScale 采用了双进程事务模型。
+
+## `dscale-watchdog` 工作机制
+
+1. 在修改 Xorg 配置前，主程序将旧拓扑原子写入 `$XDG_RUNTIME_DIR/dscale/rollback-snapshot.json`。
+2. 启动独立进程 `/usr/lib/dscale/dscale-watchdog` 并传入事务令牌。
+3. 守护进程使用 `std::chrono::steady_clock` 单调时钟倒计时 **15 秒**。
+4. 若超时未收到确认（即使主程序崩溃或被 `SIGKILL` 终止），守护进程会直接调用 `libXrandr` 完整还原先前配置。
+
+## 键盘与 TTY 快速恢复
+
+- **15 秒倒计时期间：** 按下 `Esc` 立即还原，或等待 15 秒自动回滚。
+- **任意时刻在终端或 TTY（`Ctrl+Alt+F2`）中执行：**
+
+```bash
+DISPLAY=:0 dscale --reset
+```

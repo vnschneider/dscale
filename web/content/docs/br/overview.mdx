@@ -1,0 +1,29 @@
+---
+title: Visão Geral & Arquitetura
+description: Como o DScale entrega escala independente por monitor no Deepin 25 (X11) com C++20, Qt 6, DTK 6 e XRandR.
+module: Início Rápido
+order: 1
+keywords: deepin 25 x11 xrandr dtk6 qt6 solid escala por monitor
+---
+
+# Visão Geral & Arquitetura
+
+O **DScale** é um gerenciador nativo de escalas e topologia de monitores para o **Deepin 25 (`crimson`) em sessão X11**, construído em **C++20, Qt 6.8, DTK 6 e `libXrandr`**.
+
+> **Transparência Técnica X11:** O servidor Xorg aplica matrizes de transformação de framebuffer (`XFixed 16.16`) por saída física preservando a resolução e a taxa de atualização (`Hz`) nativas do painel. Não se trata de DPI independente nativo por monitor estilo Wayland; sessões Wayland e Treeland são detectadas automaticamente e bloqueadas com segurança.
+
+## Por que o DScale existe?
+
+Quando você combina um notebook de alta densidade (ex.: **`1920×1200` de 16" · `142 PPI`**) com um monitor externo convencional (ex.: **`1600×900` de 20" · `94 PPI`**), uma escala global única do X11 cria um impasse:
+
+| Configuração | Monitor Externo (`94 PPI`) | Tela do Notebook (`142 PPI`) |
+| --- | --- | --- |
+| Escala Global `100%` | Confortável | Textos e ícones minúsculos |
+| Escala Global `125%` | Janelas gigantescas e pouco espaço útil | Confortável |
+| **DScale (`90%` + `115%`)** | **Área lógica `1778×1000` ampla e nítida** | **Área lógica `1670×1044` ergonômica** |
+
+## Pilares de Engenharia
+
+- **Zero Polling em Segundo Plano:** escuta direta do descritor X11 via `QSocketNotifier` (`RRScreenChangeNotify` / `RROutputChangeNotify`) e sinal D-Bus `PrepareForSleep` para retorno de suspensão (`0.00% CPU` em repouso).
+- **Segurança Transacional Fora de Processo:** o binário auxiliar `/usr/lib/dscale/dscale-watchdog` reverte o snapshot anterior do XRandR após **15 segundos** por relógio monotônico caso o usuário não confirme ou se a interface gráfica travar.
+- **Compatibilidade com Deepin Solid:** instala-se de forma limpa em `/usr/bin/dscale` via adaptador oficial do APT sem desativar `Immutable mode: true`.

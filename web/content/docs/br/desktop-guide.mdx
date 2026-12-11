@@ -1,0 +1,31 @@
+---
+title: Guia do Aplicativo Desktop (DTK 6)
+description: Mapa proporcional de monitores, presets de escala, perfis por EDID na bandeja e recursos em expansão.
+module: Guia Desktop
+order: 3
+keywords: dtk6 interface mapa monitores bandeja sni perfis edid ddc brilho hz
+---
+
+# Guia do Aplicativo Desktop (DTK 6)
+
+Ao abrir o **DScale** pelo lançador do Deepin ou pela bandeja do sistema (`StatusNotifierItem`), a janela principal exibe a topologia ativa da sessão X11 (`Screen 0`).
+
+## Fluxo de Calibração por Saída
+
+1. **Selecione a saída** no mapa proporcional superior (ex.: `HDMI-1` ou `eDP-1 ★`).
+2. **Escolha a escala desejada** entre `80%` e `200%` usando os botões de preset rápido ou o controle deslizante contínuo.
+3. **Confira a prévia matemática** exibida imediatamente: fator RandR (`100 / escala`) e área lógica resultante em pixels.
+4. Clique em **Aplicar** e valide a legibilidade dentro da janela de confirmação de **15 segundos** (`Manter esta configuração` ou `Reverter agora`).
+
+## Perfis Vinculados por EDID e Bandeja
+
+- Salve combinações recorrentes (ex.: *Estação de Trabalho*, *Apresentação*, *Somente Notebook*).
+- Cada perfil registra o conector e a assinatura sanitizada do monitor (`fabricante + modelo + geometria física`), permitindo restauração rápida pelo ícone da bandeja.
+- A restauração automática ao conectar monitores conhecidos e o início automático no login (`~/.config/autostart/dscale.desktop`) são **estritamente opcionais (*opt-in*)**.
+
+## Recursos da Expansão (`branch dev`)
+
+A evolução ativa no repositório adiciona suporte integrado na mesma janela DTK 6 a:
+- **Arranjo espacial 2D** por arraste com *magnetic snap* de bordas e setas do teclado;
+- **Seletor de Resolução Física e Taxa de Atualização (`Hz`)** por monitor dentro da mesma transação protegida pelo `dscale-watchdog`;
+- **Brilho de Hardware Externo via DDC/CI (`VCP 0x10`)** assíncrono para monitores externos compatíveis.

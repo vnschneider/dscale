@@ -1,3 +1,23 @@
 <!doctype html>
-<html lang="pt-BR"><head><!--metadata--><link rel="stylesheet" href="/src/site.css"></head>
-<body><!--showcase--><script type="module" src="/src/client.jsx"></script></body></html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/media/dscale.svg" type="image/svg+xml" />
+    <!--seo-head-->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('dscale-theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"><!--app-html--></div>
+    <script type="module" src="/src/entry-client.jsx"></script>
+  </body>
+</html>

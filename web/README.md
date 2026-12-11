@@ -1,21 +1,21 @@
-# Site do DScale
+# DScale Web Platform (`web/`)
 
-Vitrine estática em português (`/`), inglês (`/en/`) e chinês simplificado (`/zh-cn/`). O Vite gera o HTML de cada idioma com i18next, incluindo os metadados. TanStack Store sincroniza as duas telas da simulação e a seleção de tema da captura. Não há backend ou acesso ao display do visitante.
+Plataforma web unificada do **DScale** (`https://dscale.fabitz.com.br`), reunindo:
+1. **Landing Page de Produto** (`/`, `/en/`, `/zh-cn/`) com Design System *"Optical Calibration Instrument"* (`Calibration Dark` + `Daylight Studio`).
+2. **Portal Wiki de Documentação Técnica** (`/docs`, `/en/docs`, `/zh-cn/docs`) compilado a partir de `content/docs/{br,us,cn}/*.mdx` com syntax highlighting dual-theme (Shiki), TOC lateral com scrollspy, busca instantânea `⌘K` e geração automática de `/llms.txt` e `/llms-full.txt`.
+3. **Central de Suporte & Comunidade** (`/support`, `/en/support`, `/zh-cn/support`) servida por Node 24 + `Hono` + banco nativo `node:sqlite`, eliminando rate-limit da API pública do GitHub no navegador.
 
-```sh
-cd web
-npm ci
-npm run dev
+## Padrão Regional de Idiomas (`BR` / `US` / `CN`)
+Como a interface exibe bandeiras nacionais (`/media/flags/{br,us,cn}.svg`), os rótulos curtos visíveis usam estritamente os identificadores de 2 letras **`BR`**, **`US`** e **`CN`** (`BR · Português`, `US · English`, `CN · 简体中文`), mantendo tags BCP-47 (`pt-BR`, `en`, `zh-CN`) exclusivamente nos atributos SEO invisíveis (`<html lang>` e `hreflang`).
+
+## Comandos Locais
+
+```bash
+npm install
+npm run dev      # Ambiente Vite de desenvolvimento
+npm run build    # Indexa MDX + build client/SSR + pré-renderiza rotas SSG + sitemap.xml
+npm run preview  # Inicia o servidor Node 24 + SQLite em http://localhost:4173
 ```
 
-O domínio de produção é `https://dscale.fabitz.com.br`, definido em `.env.production`. No Coolify, a aplicação usa o build pack Dockerfile com `/web` como diretório base e porta interna `80`. O Dockerfile gera `dist/` com Node.js 24 e serve os arquivos com Nginx, incluindo `index.html` por diretório. Para conferir o resultado localmente, use `npm run build` e `npm run preview`.
-
-O build com `SITE_URL` gera canonical, hreflang, sitemap, Open Graph com URLs absolutas e o comando de instalação apontando para o script no seu domínio. Sem domínio, a prévia oferece o `.deb` e o comando APT local. Edite os textos em `src/locales/`; mantenha as mesmas chaves nos três idiomas.
-
-## Assets e release
-
-Referências de apresentação: [Loupe, no GNOME Apps](https://apps.gnome.org/Loupe/) para a explicação curta com instalação e contribuição distintas; [Krita](https://krita.org/en/) para a apresentação visual do produto e da licença. As imagens do DScale são próprias.
-
-- `public/media/dscale.svg`: ícone do projeto. `tide.webp`: paisagem original para a comparação ilustrada. `share.png`: cartão social 1200 × 630.
-- As capturas WebP de tema e confirmação são da interface Qt/DTK da versão 0.1.0, em português, renderizadas com uma configuração simulada de dois monitores. Não são fotos do hardware.
-- O instalador usa APT no Deepin 25 amd64. Em uma nova release, atualize versão e links em `src/page.js`, pacote e SHA-256 em `public/install.sh`. O script só chama o APT após verificar o download.
+## Deploy no Coolify
+O `Dockerfile` multi-stage (`node:24-alpine`) expõe a porta `80` (`PORT=80`) e armazena o banco SQLite comunitário em `/app/data/dscale-community.db` (monte um volume persistente em `/app/data` no Coolify para preservar dados entre deploys).

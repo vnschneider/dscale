@@ -1,0 +1,27 @@
+---
+title: Segurança Transacional & Recuperação X11
+description: Funcionamento do dscale-watchdog fora de processo e procedimentos de emergência sem mouse ou via TTY.
+module: Segurança & Recuperação
+order: 5
+keywords: dscale-watchdog rollback 15s tty ssh xrandr tela preta recuperacao
+---
+
+# Segurança Transacional & Recuperação X11
+
+Alterações de transformação e framebuffer no X11 nunca devem deixar o usuário preso em uma tela ilegível. O DScale implementa um modelo transacional em duas camadas.
+
+## Como o `dscale-watchdog` Protege sua Sessão
+
+1. Antes de tocar no servidor Xorg, o DScale grava atomicamente o snapshot validado em `$XDG_RUNTIME_DIR/dscale/rollback-snapshot.json`.
+2. O processo principal lança `/usr/lib/dscale/dscale-watchdog` **fora de processo** com um token exclusivo de transação.
+3. O watchdog aguarda **15 segundos** em `std::chrono::steady_clock` (imune a ajustes de NTP/relógio de parede).
+4. Se o comando `CONFIRM <token>` não chegar a tempo — inclusive se o aplicativo principal sofrer `SIGKILL` ou congelamento — o watchdog reconecta diretamente à `libXrandr` e restaura o estado anterior em 3 estágios.
+
+## Recuperação Rápida pelo Teclado
+
+- **Durante os 15 s de teste:** pressione `Esc` para reverter imediatamente, ou simplesmente aguarde os 15 segundos sem tocar em nada.
+- **Em qualquer momento pelo terminal ou TTY (`Ctrl+Alt+F2`):**
+
+```bash
+DISPLAY=:0 dscale --reset
+```

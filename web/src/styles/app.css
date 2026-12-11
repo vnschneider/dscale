@@ -1,0 +1,295 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0b0f17;
+  --bg-surface-1: #121824;
+  --bg-surface-2: #1a2232;
+  --bg-elevated: #1e273a;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #94a3b8;
+  --ink-muted: #7c8da5;
+  --accent-cobalt: #2563eb;
+  --accent-cobalt-hover: #3b82f6;
+  --accent-text: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-contrast: #ffffff;
+  --signal-watchdog: #f59e0b;
+  --signal-watchdog-soft: rgba(245, 158, 11, 0.14);
+  --signal-verified: #10b981;
+  --signal-verified-soft: rgba(16, 185, 129, 0.14);
+  --masthead-bg: rgba(11, 15, 23, 0.88);
+  --backdrop-overlay: rgba(4, 7, 13, 0.72);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f5f7fa;
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #ebf0f6;
+  --bg-elevated: #ffffff;
+  --border-subtle: rgba(15, 27, 45, 0.1);
+  --border-strong: rgba(15, 27, 45, 0.22);
+  --ink-primary: #0f1b2d;
+  --ink-secondary: #47586e;
+  --ink-muted: #5b6d84;
+  --accent-cobalt: #1d4ed8;
+  --accent-cobalt-hover: #1e40af;
+  --accent-text: #1d4ed8;
+  --accent-soft: rgba(29, 86, 216, 0.1);
+  --accent-contrast: #ffffff;
+  --signal-watchdog: #b45309;
+  --signal-watchdog-soft: rgba(180, 83, 9, 0.1);
+  --signal-verified: #047857;
+  --signal-verified-soft: rgba(4, 120, 87, 0.1);
+  --masthead-bg: rgba(245, 247, 250, 0.9);
+  --backdrop-overlay: rgba(15, 27, 45, 0.48);
+}
+
+:root {
+  --font-sans: "Inter", "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Strict 5-step typographic scale */
+  --text-display: clamp(2.4rem, 4.4vw, 4.1rem);
+  --text-h2: clamp(1.75rem, 2.8vw, 2.45rem);
+  --text-lead: clamp(1.1rem, 1.3vw, 1.22rem);
+  --text-body: 1.0625rem;
+  --text-meta: 0.875rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+  line-height: 1.62;
+  overflow-x: clip;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.55rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--accent-cobalt);
+  color: var(--accent-contrast);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 1rem;
+}
+
+.container-shell {
+  width: min(1220px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .container-shell {
+    width: calc(100% - 2rem);
+  }
+}
+
+.type-display {
+  font-size: var(--text-display);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+
+.type-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  font-weight: 650;
+}
+
+.type-lead {
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.62;
+}
+
+.type-meta {
+  font-size: var(--text-meta);
+  line-height: 1.45;
+}
+
+/* Shiki Dual Theme Handling (github-light-default / github-dark-default) */
+[data-theme="dark"] .shiki,
+[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--bg-surface-1) !important;
+}
+
+[data-theme="light"] .shiki,
+[data-theme="light"] .shiki span {
+  color: var(--shiki-light) !important;
+  background-color: var(--bg-surface-2) !important;
+}
+
+/* Wiki MDX Article Typography */
+.wiki-prose {
+  max-width: 72ch;
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+  line-height: 1.68;
+}
+
+.wiki-prose h1 {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  margin: 0 0 1rem;
+}
+
+.wiki-prose h2 {
+  font-size: clamp(1.4rem, 2.1vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  margin: 2.4rem 0 0.85rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: 5.5rem;
+}
+
+.wiki-prose h3 {
+  font-size: 1.18rem;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 1.75rem 0 0.6rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.wiki-prose p {
+  margin: 0 0 1.1rem;
+  color: var(--ink-primary);
+}
+
+.wiki-prose ul,
+.wiki-prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.35rem;
+}
+
+.wiki-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.wiki-prose a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wiki-prose a:hover {
+  color: var(--accent-cobalt-hover);
+}
+
+.wiki-prose :not(pre) > code {
+  padding: 0.16rem 0.42rem;
+  border-radius: 0.35rem;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.9em;
+}
+
+.wiki-prose pre {
+  margin: 1.15rem 0 1.45rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.65rem;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.58;
+}
+
+.wiki-prose blockquote {
+  margin: 1.25rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 3px solid var(--accent-cobalt);
+  background: var(--bg-surface-1);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--ink-secondary);
+}
+
+.wiki-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0 1.6rem;
+  font-size: var(--text-meta);
+}
+
+.wiki-prose th,
+.wiki-prose td {
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wiki-prose th {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--bg-surface-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

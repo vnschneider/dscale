@@ -1,0 +1,39 @@
+---
+title: 快速安装与 Deepin Solid
+description: 在保持 Deepin Solid 不可变保护开启的状态下安装、校验与更新 DScale。
+module: 快速开始
+order: 2
+keywords: install.sh apt deb sha256 deepin solid crimson 安装
+---
+
+# 快速安装与 Deepin Solid
+
+DScale 提供面向 **深度操作系统 25 (`crimson`, `amd64`)** 的原生 Debian 安装包及可审计的 POSIX `sh` 安装脚本。
+
+## 方式一：可审计终端安装
+
+先查看脚本内容再执行：
+
+```bash
+curl -fsSLo dscale-install.sh https://dscale.fabitz.com.br/install.sh
+less dscale-install.sh
+sh dscale-install.sh
+```
+
+或使用单行命令快速安装：
+
+```bash
+curl -fsSL https://dscale.fabitz.com.br/install.sh | sh
+```
+
+## 方式二：手动安装 `.deb` 包
+
+从 GitHub Releases 下载 `dscale_0.1.0-1_amd64.deb` 并调用系统 APT 安装：
+
+```bash
+sudo apt install ./dscale_0.1.0-1_amd64.deb
+```
+
+## Deepin Solid 不可变模式兼容性
+
+请勿执行 `deepin-immutable-ctl disable`。深度操作系统 25 的 APT 适配器会在安装期间自动处理 `/usr` 挂载保护。

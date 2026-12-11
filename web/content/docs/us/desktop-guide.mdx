@@ -1,0 +1,31 @@
+---
+title: DTK 6 Desktop Guide
+description: Proportional display canvas, scale presets, EDID-matched tray profiles, and active dev-branch capabilities.
+module: Desktop Guide
+order: 3
+keywords: dtk6 gui monitor map sni tray profiles edid ddc brightness hz
+---
+
+# DTK 6 Desktop Guide
+
+Launching **DScale** from the Deepin launcher or the `StatusNotifierItem` system tray opens a native DTK 6 window reflecting your live X11 (`Screen 0`) topology.
+
+## Per-Output Calibration Workflow
+
+1. **Select an output** on the proportional top canvas (`HDMI-1` or `eDP-1 ★`).
+2. **Pick a target scale** from `80%` to `200%` via quick preset pills or the continuous slider.
+3. **Inspect the live math readout**: RandR transform factor (`100 / scale`) and resulting logical workspace size.
+4. Click **Apply** and verify legibility within the **15-second** confirmation dialog (`Keep changes` or `Revert now`).
+
+## EDID-Matched Profiles & System Tray
+
+- Store named multi-monitor setups (*Workstation*, *Presentation*, *Laptop Only*).
+- Profiles match connected displays by connector and sanitized EDID signature (`vendor + model + physical mm`).
+- Automatic hotplug restoration and XDG login autostart (`~/.config/autostart/dscale.desktop`) are strictly **opt-in**.
+
+## Active Expansion (`dev` branch)
+
+Ongoing development in `dev` adds integrated DTK 6 controls for:
+- **2D Spatial Display Arrangement** via drag-and-drop magnetic edge snapping and keyboard arrows;
+- **Physical Resolution & Refresh Rate (`Hz`)** selection inside the same watchdog-protected transaction;
+- **External Monitor Hardware Brightness (`DDC/CI VCP 0x10`)** asynchronously off the UI thread.

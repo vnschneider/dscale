@@ -1,0 +1,37 @@
+---
+title: Engenharia XRandR (XFixed 16.16 & EDID)
+description: Matemática exata de ponto fixo XFixed 16.16, cálculo de Screen 0 e decodificação sanitizada de EDID.
+module: Engenharia & Internals
+order: 6
+keywords: xfixed 16.16 xdoubletofixed matriz transformacao crtc screen0 edid 0xfc 0xfe
+---
+
+# Engenharia XRandR (`XFixed 16.16` & EDID)
+
+Para evitar bordas borradas, barras pretas de 1 pixel ou falhas `BadMatch` no Xorg, o motor `ScaleMath` do DScale replica bit a bit o comportamento interno do utilitário `xrandr` e da extensão `XRender`.
+
+## Ponto Fixo `XFixed 16.16`
+
+Para uma escala percentual `P` entre `80` e `200`, o fator de escala inverso aplicado à matriz diagonal do CRTC é `f = 100.0 / P`.
+
+Seguindo a macro oficial `XDoubleToFixed(f)` de `<X11/extensions/Xrender.h>`, o valor em ponto fixo 16.16 utiliza truncamento inteiro:
+
+```cpp
+int32_t fixed = static_cast<int32_t>(factor * 65536.0);
+double effectiveFactor = static_cast<double>(fixed) / 65536.0;
+int logicalWidth = static_cast<int>(std::ceil(nativeWidth * effectiveFactor));
+int logicalHeight = static_cast<int>(std::ceil(nativeHeight * effectiveFactor));
+```
+
+| Escala UI | Fator Ideal | `XFixed` (`int32`) | Fator Efetivo Xorg | `1600×900` → Lógico | `1920×1200` → Lógico |
+| --- | --- | --- | --- | --- | --- |
+| `90%` | `1.111111` | `72817` | `1.111099` | `1778 × 1000` | `2134 × 1334` |
+| `100%` | `1.000000` | `65536` | `1.000000` | `1600 × 900` | `1920 × 1200` |
+| `115%` | `0.869565` | `56987` | `0.869553` | `1392 × 783` | `1670 × 1044` |
+
+## Envelope Transacional em 3 Estágios
+
+Ao expandir ou reduzir `Screen 0`, o `XRandRBackend` calcula a união entre as geometrias antigas e novas:
+1. Expande temporariamente `XRRSetScreenSize` para o envelope máximo (evitando `BadMatch` com CRTCs ainda posicionados na geometria antiga);
+2. Aplica `XRRSetCrtcTransform` (`bilinear` quando `fixed != 65536`, `identity` sem filtro em `100%`) e `XRRSetCrtcConfig`;
+3. Ajusta `XRRSetScreenSize` para a dimensão lógica final exata.
