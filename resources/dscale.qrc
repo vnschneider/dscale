@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="app.svg">icons/io.github.vnschneider.dscale.svg</file>
+        <file alias="tray-dark.svg">icons/dscale-tray-dark.svg</file>
+        <file alias="tray-light.svg">icons/dscale-tray-light.svg</file>
+    </qresource>
+</RCC>
