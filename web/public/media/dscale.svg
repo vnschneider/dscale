@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>DScale</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#65BAFF"/>
+      <stop offset="52%" stop-color="#3B82F0"/>
+      <stop offset="100%" stop-color="#2056DC"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4C8BF2"/>
+      <stop offset="100%" stop-color="#2962DF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deepin squircle container -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bgGrad)"/>
+  <rect x="9" y="9" width="110" height="110" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Primary background monitor -->
+  <rect x="24" y="30" width="62" height="45" rx="7" fill="#1A45B8" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="4.5"/>
+  <path d="M55 75 V86 M40 86 H70" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Secondary foreground scaled monitor -->
+  <rect x="66" y="50" width="38" height="32" rx="5.5" fill="url(#cardGrad)" stroke="#FFFFFF" stroke-width="3.5"/>
+
+  <!-- Four corner scale markers inside foreground monitor -->
+  <path d="M73.5 62.5 V57 H79" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M90.5 57 H96 V62.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M73.5 69.5 V75 H79" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M90.5 75 H96 V69.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

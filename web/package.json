@@ -1,0 +1,26 @@
+{
+  "name": "dscale-showcase",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.22",
+    "@astryxdesign/theme-neutral": "^0.7.22",
+    "@primer/octicons-react": "^19.43.1",
+    "@tanstack/store": "^0.11.3",
+    "i18next": "^27.2.12",
+    "lucide-react": "^1.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.22",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}

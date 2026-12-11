@@ -1,0 +1,6 @@
+allowBuilds:
+  '@astryxdesign/cli': true
+  '@astryxdesign/core': true
+minimumReleaseAgeExclude:
+  - i18next@27.2.12
+  - lucide-react@1.90.0
