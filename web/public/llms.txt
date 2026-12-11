@@ -1,0 +1,19 @@
+# DScale
+
+> DScale is an independent, open-source desktop utility for adjusting the scale of individual displays on Deepin 25 under native X11. It uses XRandR framebuffer transformations and preserves each monitor's physical resolution and refresh rate. It does not provide native per-monitor DPI.
+
+The current release is v0.1.0. The packaged installer targets Deepin 25 amd64. Display changes require native X11; Wayland, XWayland, and Treeland are not supported for applying changes.
+
+## Product and documentation
+
+- [DScale website (English)](https://dscale.fabitz.com.br/en/): Feature overview, interactive scale illustration, screenshots, and installation.
+- [Site em português](https://dscale.fabitz.com.br/): Apresentação, interface e instalação.
+- [简体中文网站](https://dscale.fabitz.com.br/zh-cn/): 产品介绍、界面和安装方式。
+- [Extended reference](https://dscale.fabitz.com.br/llms-full.txt): Compatibility, scaling behavior, rollback, installation, and source links in one file.
+- [Project README](https://github.com/vnschneider/dscale/blob/main/README.md): Full documentation, source build, CLI, and recovery instructions.
+- [Release v0.1.0](https://github.com/vnschneider/dscale/releases/tag/v0.1.0): Download the amd64 `.deb`.
+
+## Project
+
+- [Contributing guide](https://github.com/vnschneider/dscale/blob/main/CONTRIBUTING.md): How to contribute code, translations, or test results.
+- [License](https://github.com/vnschneider/dscale/blob/main/LICENSE): GNU GPL v3.0 or later.

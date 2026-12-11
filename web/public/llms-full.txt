@@ -1,0 +1,33 @@
+# DScale — Project reference
+
+> DScale is an independent, open-source desktop utility for per-display scaling on Deepin 25 under native X11. It is maintained by [Vinicius Schneider](https://github.com/vnschneider) and licensed under GPL-3.0-or-later. The published release is v0.1.0.
+
+## Compatibility and display behavior
+
+- The release `.deb` and website shell installer target Deepin 25 amd64. Applying display configurations requires a native X11 session with XRandR. Wayland, XWayland, and Treeland are not supported for applying changes.
+- Scale can be set from 80% to 200% in 1% steps. DScale applies a framebuffer transformation per output while preserving its physical mode and refresh rate. Values below 100% make elements smaller; values above 100% make them larger. Fractional scaling can soften text.
+- The application changes the rendered image; it does not implement native independent DPI or make apps render vector assets separately for each monitor.
+- The website demonstration compares 90% for an external HDMI monitor and 115% for a laptop display. It is an illustration and cannot change the visitor's system.
+
+## Desktop features and recovery
+
+- The Qt 6 / DTK 6 interface shows the layout of connected displays, lets users adjust outputs individually, and supports light and dark themes.
+- Save configurations as profiles and access them from the tray. Automatic reapplication is opt-in.
+- After applying a change, users have 15 seconds to keep it. An independent `dscale-watchdog` process restores the previous configuration if the change is not confirmed or the application stops responding.
+- The CLI supports listing outputs and setting a scale, for example `dscale --list` and `dscale --set eDP-1 115`. Use the output name reported on your own machine. See the README for supported flags and emergency recovery.
+
+## Installation
+
+On Deepin 25 amd64, the website shell installer downloads the published package, checks its SHA-256, and calls APT:
+
+```sh
+curl -fsSLo dscale-install.sh https://dscale.fabitz.com.br/install.sh && sh dscale-install.sh
+```
+
+Alternatively, download `dscale_0.1.0-1_amd64.deb` from the [v0.1.0 release](https://github.com/vnschneider/dscale/releases/tag/v0.1.0) and run `sudo apt install ./dscale_0.1.0-1_amd64.deb` in the download folder. The [README](https://github.com/vnschneider/dscale/blob/main/README.md) also covers building from source, removal, and recovery.
+
+## Authoritative links
+
+- Website: [English](https://dscale.fabitz.com.br/en/), [Português](https://dscale.fabitz.com.br/), [简体中文](https://dscale.fabitz.com.br/zh-cn/).
+- Documentation: [English](https://github.com/vnschneider/dscale/blob/main/README.md), [Português](https://github.com/vnschneider/dscale/blob/main/docs/README.pt-BR.md), [简体中文](https://github.com/vnschneider/dscale/blob/main/docs/README.zh-CN.md).
+- [Source repository](https://github.com/vnschneider/dscale), [contributing guide](https://github.com/vnschneider/dscale/blob/main/CONTRIBUTING.md), [issue tracker](https://github.com/vnschneider/dscale/issues), and [license](https://github.com/vnschneider/dscale/blob/main/LICENSE).
