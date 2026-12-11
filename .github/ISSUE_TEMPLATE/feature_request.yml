@@ -1,0 +1,16 @@
+name: Feature Request
+description: Propose an improvement, translation, or new feature for DScale
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Feature or Improvement
+      description: Describe the capability and use case clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Hardware setup, X11/DTK considerations, or mockups if applicable.

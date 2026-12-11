@@ -1,0 +1,44 @@
+#!/bin/sh
+set -e
+
+remove_dscale_autostart() {
+    for home_dir in /home/*; do
+        [ -d "$home_dir" ] || continue
+        autostart_file="$home_dir/.config/autostart/io.github.vnschneider.dscale.desktop"
+        if [ -f "$autostart_file" ] && grep -q "X-Deepin-CreatedBy=DScale" "$autostart_file" 2>/dev/null; then
+            rm -f "$autostart_file"
+        fi
+    done
+}
+
+purge_dscale_user_data_if_confirmed() {
+    if [ -f /usr/share/debconf/confmodule ]; then
+        . /usr/share/debconf/confmodule
+        db_input high dscale/purge_user_profiles || true
+        db_go || true
+        db_get dscale/purge_user_profiles || RET="false"
+        if [ "$RET" = "true" ]; then
+            for home_dir in /home/*; do
+                [ -d "$home_dir" ] || continue
+                rm -rf "$home_dir/.config/dscale" \
+                       "$home_dir/.local/share/dscale" \
+                       "$home_dir/.local/state/dscale"
+            done
+        fi
+    fi
+}
+
+case "$1" in
+    remove)
+        # Remove only the XDG Autostart created by DScale; preserve user profiles and active X11 scales.
+        remove_dscale_autostart
+        ;;
+    purge)
+        remove_dscale_autostart
+        purge_dscale_user_data_if_confirmed
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

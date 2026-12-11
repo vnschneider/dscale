@@ -1,0 +1,10 @@
+dscale (0.1.0-1) crimson; urgency=medium
+
+  * Initial release of DScale for Deepin 25 (X11).
+  * Native C++20, Qt 6.8, and DTK 6.7 Widgets desktop interface and system tray.
+  * Direct libX11/libXrandr backend with EDID identity, 2D topology preservation,
+    QSocketNotifier RandR event watching, and Wayland/XWayland write protection.
+  * Transactional scale changes with independent dscale-watchdog 15-second
+    monotonic rollback and CLI emergency reset.
+
+ -- vnschneider <contatovschneider@gmail.com>  Fri, 11 Dec 2026 10:30:00 -0300

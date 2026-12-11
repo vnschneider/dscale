@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vnschneider.dscale</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>DScale</name>
+  <summary>Your screens. Your scale. Per-monitor XRandR scale manager for X11</summary>
+  <summary xml:lang="zh_CN">你的屏幕，你的缩放。基于 XRandR 的 X11 多显示器独立缩放管理工具</summary>
+  <summary xml:lang="pt_BR">Suas telas. Sua escala. Gerenciador de escalas por monitor para X11</summary>
+  <description>
+    <p>
+      DScale is an independent, lightweight native desktop utility built with Qt 6 and DTK 6
+      for managing per-monitor XRandR framebuffer transformations on X11 sessions in Deepin,
+      preserving native physical resolution and refresh rate with an out-of-process rollback watchdog.
+    </p>
+    <p xml:lang="zh_CN">
+      DScale 是一款基于 Qt 6 与 DTK 6 构建的独立轻量级原生桌面工具，用于在 Deepin X11 会话下通过
+      XRandR 帧缓冲变换管理多显示器独立缩放，在保留原生物理分辨率与刷新率的同时提供跨进程自动回滚保护。
+    </p>
+    <p xml:lang="pt_BR">
+      O DScale é um utilitário nativo leve e independente construído em Qt 6 e DTK 6 para gerenciar
+      transformações de escala XRandR por monitor em sessões X11 no Deepin, preservando resolução
+      física nativa e taxa de atualização com proteção transacional de rollback independente.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/vnschneider/dscale</url>
+  <url type="bugtracker">https://github.com/vnschneider/dscale/issues</url>
+  <launchable type="desktop-id">io.github.vnschneider.dscale.desktop</launchable>
+  <developer id="io.github.vnschneider">
+    <name>vnschneider</name>
+  </developer>
+  <provides>
+    <binary>dscale</binary>
+  </provides>
+  <categories>
+    <category>Settings</category>
+    <category>HardwareSettings</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.1.0" date="2026-12-11">
+      <description>
+        <p>Initial release with native DTK6 interface, XRandR backend, EDID profiles, system tray, and independent rollback watchdog.</p>
+      </description>
+    </release>
+  </releases>
+</component>

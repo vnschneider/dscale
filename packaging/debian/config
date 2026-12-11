@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+. /usr/share/debconf/confmodule
+
+# Ask only when purging or configuring debconf preferences
+db_input medium dscale/purge_user_profiles || true
+db_go || true
+
+exit 0

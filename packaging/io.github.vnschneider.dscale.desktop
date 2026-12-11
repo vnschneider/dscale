@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=DScale
+GenericName=X11 Display Scale Manager
+GenericName[pt_BR]=Escala de Monitores X11
+GenericName[zh_CN]=X11 多显示器缩放管理器
+Comment=Your screens. Your scale. Per-monitor XRandR scale manager for X11
+Comment[pt_BR]=Suas telas. Sua escala. Gerenciador de escalas por monitor via XRandR
+Comment[zh_CN]=你的屏幕，你的缩放。基于 XRandR 的 X11 多显示器独立缩放管理工具
+Icon=io.github.vnschneider.dscale
+Exec=dscale
+TryExec=dscale
+Terminal=false
+Categories=Settings;HardwareSettings;DesktopSettings;Qt;
+Keywords=display;monitor;scale;xrandr;dpi;x11;escala;tela;缩放;显示器;
+StartupNotify=true
+StartupWMClass=dscale

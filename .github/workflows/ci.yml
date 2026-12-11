@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+
+permissions:
+  contents: read
+
+jobs:
+  core-and-metadata:
+    name: Core C++20, Watchdog CTest & Metadata Validation
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build & validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkgconf \
+            qt6-base-dev \
+            libx11-dev \
+            libxrandr-dev \
+            libxrender-dev \
+            desktop-file-utils \
+            appstream
+
+      - name: Validate Desktop Entry & AppStream MetaInfo
+        run: |
+          desktop-file-validate packaging/io.github.vnschneider.dscale.desktop
+          appstreamcli validate --no-net packaging/io.github.vnschneider.dscale.metainfo.xml
+
+      - name: Configure Core & Watchdog (Headless CI Mode)
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DDSCALE_BUILD_UI=OFF \
+            -DBUILD_TESTING=ON
+
+      - name: Build Core & Watchdog
+        run: cmake --build build
+
+      - name: Run Automated CTest Suite
+        run: ctest --test-dir build --output-on-failure -V

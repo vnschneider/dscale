@@ -1,0 +1,40 @@
+Source: dscale
+Section: x11
+Priority: optional
+Maintainer: vnschneider <contatovschneider@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.22),
+ ninja-build,
+ pkgconf,
+ qt6-base-dev,
+ qt6-svg-dev,
+ qt6-tools-dev,
+ qt6-tools-dev-tools,
+ qt6-l10n-tools,
+ libdtk6core-dev,
+ libdtk6gui-dev,
+ libdtk6widget-dev,
+ libx11-dev,
+ libxrandr-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/vnschneider/dscale
+Rules-Requires-Root: no
+
+Package: dscale
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, debconf (>= 0.5) | debconf-2.0
+Recommends: dde-qt6integration, x11-xserver-utils
+Description: Native per-monitor XRandR scale manager for X11 on Deepin
+ DScale ("Your screens. Your scale.") is an independent, lightweight native
+ desktop application built with Qt 6 and DTK 6 for managing per-monitor
+ display scaling on X11 sessions.
+ .
+ Features include direct libXrandr state discovery, EDID monitor identification,
+ topology-preserving 2D geometry planning, hotplug event synchronization,
+ system tray quick presets, profile management, CLI integration, and an
+ independent out-of-process 15-second rollback watchdog.
+ .
+ Note: On X11, per-output scaling uses XRandR framebuffer image transformations
+ while preserving native physical resolution and refresh rate, rather than
+ independent native per-monitor DPI as in Wayland.

@@ -1,0 +1,9 @@
+Template: dscale/purge_user_profiles
+Type: boolean
+Default: false
+Description: Remover também os perfis e preferências salvos do DScale?
+ Por padrão, seus perfis de monitores em ~/.config/dscale são mantidos para
+ uso futuro. Escolha "Sim" apenas se desejar apagar permanentemente os perfis,
+ configurações e arquivos de estado do DScale durante o purge.
+ (Nenhum arquivo externo ao DScale será alterado e a escala X11 ativa não será
+ redefinida automaticamente.)

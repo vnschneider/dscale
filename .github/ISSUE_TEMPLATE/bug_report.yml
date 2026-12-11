@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a display scaling, hotplug, UI, or packaging issue
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and how to reproduce it.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Session
+      description: e.g., Deepin 25 (crimson), X11, KWin X11, GPU driver
+      placeholder: "Deepin 25, X11, Intel Iris Xe (i915)"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: Sanitized Diagnostic Output
+      description: Paste the output of `dscale --diagnose` (serial numbers and raw EDIDs are automatically redacted).
+      render: json
