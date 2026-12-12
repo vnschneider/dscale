@@ -5,8 +5,10 @@ import {
   DEB_DOWNLOAD_URL,
   getTranslator,
   localizePath,
+  REPO_URL,
 } from '../lib/i18n.js'
 import { uiStore, useUiStore } from '../lib/ui-store.js'
+import { ContributorAvatarCluster } from '../components/ContributorStack.jsx'
 
 const INSTALL_CMD = 'curl -fsSL https://dscale.fabitz.com.br/install.sh | sh'
 
@@ -279,6 +281,44 @@ export function LandingPage({ localeKey }) {
             </p>
           </div>
         </article>
+      </section>
+
+      {/* ACT 4.5 — Open Source & Live GitHub Contributors Section */}
+      <section className="container-shell py-20 md:py-28 grid gap-10 lg:grid-cols-12 items-center">
+        <div className="lg:col-span-6 flex flex-col gap-4">
+          <span className="text-[0.81rem] text-[var(--ink-muted)]">
+            {t('ossLabel')}
+          </span>
+          <h2 className="type-h2 m-0 text-[var(--ink-primary)] max-w-[18ch]">
+            {t('ossTitle')}
+          </h2>
+          <p className="type-body text-[var(--ink-secondary)] m-0 max-w-[50ch]">
+            {t('ossBody')}
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary-pill"
+            >
+              <span>{t('ossContributeCta')}</span>
+              <ArrowUpRight size={15} strokeWidth={1.7} />
+            </a>
+
+            <Link
+              to={localizePath('/support', localeKey)}
+              className="btn-ghost-pill"
+            >
+              <span>{t('ossForumCta')}</span>
+              <ArrowRight size={15} strokeWidth={1.7} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6">
+          <ContributorAvatarCluster t={t} />
+        </div>
       </section>
 
       {/* ACT 5 — Restrained Warp-Style Terminal Install Block */}

@@ -14,6 +14,7 @@ import { CommandSearchModal } from './components/CommandSearchModal.jsx'
 import { LandingPage } from './pages/LandingPage.jsx'
 import { WikiPage } from './pages/WikiPage.jsx'
 import { SupportPage } from './pages/SupportPage.jsx'
+import { SupportTopicPage } from './pages/SupportTopicPage.jsx'
 import { resolvePageSeo } from './lib/seo.js'
 import { initThemeFromClient } from './lib/ui-store.js'
 
@@ -26,7 +27,8 @@ function RootShell() {
 
   useEffect(() => {
     if (typeof document === 'undefined') return
-    const seo = resolvePageSeo(pathname)
+    const ssrData = window.__DSCALE_SSR__ || undefined
+    const seo = resolvePageSeo(pathname, '', ssrData)
     document.documentElement.lang = seo.langAttr
     document.title = seo.title
   }, [pathname])
@@ -53,6 +55,11 @@ const brHomeRoute = createRoute({
   path: '/',
   component: () => <LandingPage localeKey="br" />,
 })
+const indexHtmlAliasRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/index.html',
+  component: () => <LandingPage localeKey="br" />,
+})
 const brDocsIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/docs',
@@ -70,6 +77,14 @@ const brSupportRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/support',
   component: () => <SupportPage localeKey="br" />,
+})
+const brSupportTopicRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/support/t/$slug',
+  component: function BrTopic() {
+    const { slug } = brSupportTopicRoute.useParams()
+    return <SupportTopicPage localeKey="br" slug={slug} />
+  },
 })
 
 // US (/en) Routes
@@ -96,6 +111,14 @@ const usSupportRoute = createRoute({
   path: '/en/support',
   component: () => <SupportPage localeKey="us" />,
 })
+const usSupportTopicRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/en/support/t/$slug',
+  component: function UsTopic() {
+    const { slug } = usSupportTopicRoute.useParams()
+    return <SupportTopicPage localeKey="us" slug={slug} />
+  },
+})
 
 // CN (/zh-cn) Routes
 const cnHomeRoute = createRoute({
@@ -121,11 +144,13 @@ const cnSupportRoute = createRoute({
   path: '/zh-cn/support',
   component: () => <SupportPage localeKey="cn" />,
 })
-
-const indexHtmlAliasRoute = createRoute({
+const cnSupportTopicRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/index.html',
-  component: () => <LandingPage localeKey="br" />,
+  path: '/zh-cn/support/t/$slug',
+  component: function CnTopic() {
+    const { slug } = cnSupportTopicRoute.useParams()
+    return <SupportTopicPage localeKey="cn" slug={slug} />
+  },
 })
 
 const routeTree = rootRoute.addChildren([
@@ -134,14 +159,17 @@ const routeTree = rootRoute.addChildren([
   brDocsIndexRoute,
   brDocsSlugRoute,
   brSupportRoute,
+  brSupportTopicRoute,
   usHomeRoute,
   usDocsIndexRoute,
   usDocsSlugRoute,
   usSupportRoute,
+  usSupportTopicRoute,
   cnHomeRoute,
   cnDocsIndexRoute,
   cnDocsSlugRoute,
   cnSupportRoute,
+  cnSupportTopicRoute,
 ])
 
 export function createAppRouter(initialUrl) {

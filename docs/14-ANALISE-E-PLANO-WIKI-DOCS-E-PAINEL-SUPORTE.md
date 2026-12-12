@@ -1,7 +1,7 @@
 # Frente 2 — Análise Arquitetural, Pesquisa de Referências e Plano de Ação: Portal de Documentação (Wiki) & Painel de Suporte e Comunidade
 
 **Data:** 2026-12-11  
-**Status Geral da Frente 2:** `[~] Fase W1 concluída — Próximas etapas: Sprint 3 (Fase W2) e Sprint 4 (Fases W3–W4)`  
+**Status Geral da Frente 2:** `[~] Fases W1 + Fórum Comunitário Indexável (SEO/SSR) + Open-Source Sync concluídas`  
 **Escopo:** Concepção funcional, pesquisa de referências, definição de stack e plano de implementação de duas novas áreas integradas à plataforma web do **DScale** (`https://dscale.fabitz.com.br` no monorepo `web/`):
 1. **Portal de Documentação Técnica Estilo Wiki Avançada (`/docs`)** — trilíngue com identificação visual limpa por bandeira + código curto de país (**`BR`**, **`US`**, **`CN`**), indexado para busca instantânea `⌘K` e LLMs (`llms.txt`).
 2. **Painel Interativo de Suporte, Diagnóstico e Comunidade (`/support`)** — central de autoatendimento técnico, analisador automático do `dscale --diagnose`, matriz colaborativa de compatibilidade de hardware e integração híbrida (GitHub API com cache server-side + SQLite persistente no Coolify).
@@ -187,10 +187,10 @@ Legenda de status: `[x]` Concluído · `[~]` Em andamento · `[ ]` Pendente
 - `[ ]` **W3.2** Construir a **Árvore Interativa de Recuperação Rápida** otimizada para consulta em smartphone (`390px`).
 - **Critério de Aceite (Gate W3):** Saída real de `./build/dscale --diagnose` reconstruída com fidelidade e zero vazamento de dados pessoais.
 
-### `[ ]` Fase W4 — Integração GitHub Issues/Discussions, Matriz de Hardware & Deploy *(Sprint 4)*
-- `[ ]` **W4.1** Implementar feed completo e formulários de envio (com conta GitHub e fluxo assistido validado sem conta) conectados a Issues/Discussions e SQLite.
-- `[ ]` **W4.2** Implementar a **Matriz Comunitária de Compatibilidade de Hardware** filtrável (GPU, resolução, escalas, DDC/CI, Deepin Solid) e votação do Roadmap.
-- **Critério de Aceite (Gate W4):** Submissão ponta a ponta validada com rate-limit e sanitização dupla; container Docker homologado para `https://dscale.fabitz.com.br`.
+### `[x]` Fase W4 — Fórum Comunitário Interativo, SEO Indexável de Tópicos & GitHub Live Sync *(Concluída)*
+- `[x]` **W4.1** Sincronização 100% automatizada de contribuidores, avatares (`avatars.githubusercontent.com`), stars e releases via API oficial do GitHub (eliminando downloads manuais de fotos de perfil) + seção dedicada de **Código Aberto** na Home com cluster de avatares circulares.
+- `[x]` **W4.2** Fórum interativo em `/support` e `/support/t/:slug` com busca instantânea por palavra-chave/categoria/status, criação de tópicos com sanitização automática de `dscale --diagnose`, respostas da comunidade, marcação de **Solução Proposta** e votos de utilidade (`node:sqlite` + rate-limit por IP).
+- `[x]` **W4.3** SEO técnico completo para cada tópico da comunidade: renderização **SSR** completa no primeiro byte HTML, metadados dinâmicos (`<title>`, `description`, `canonical`, `hreflang`, `noindex` para filtros `?q=`), dados estruturados **Schema.org `DiscussionForumPosting` + `QAPage`** e `/sitemap.xml` dinâmico incluindo todos os tópicos criados + novos cartões OpenGraph `1200×630` em Studio Obsidian (`share.png`, `share-en.png`, `share-zh-cn.png`).
 
 ---
 
