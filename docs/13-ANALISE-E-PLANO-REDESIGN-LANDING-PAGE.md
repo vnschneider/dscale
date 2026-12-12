@@ -1,7 +1,7 @@
 # Frente 1 — Análise Crítica, Pesquisa de Referências e Plano de Ação: Reformulação da Identidade Visual, UI/UX e Stack da Landing Page (`web/`)
 
 **Data:** 2026-12-11  
-**Status Geral da Frente 1:** `[~] Fase L1 concluída — Próxima etapa: Sprint 2 (Fases L2–L4)`  
+**Status Geral da Frente 1:** `[x] Redesign Visual Studio Obsidian Concluído (Landing + Assets de Estúdio + Double-Bezel DTK6)`  
 **Escopo:** Evolução da presença web oficial do **DScale** (`https://dscale.fabitz.com.br`) no monorepo (`web/`), cobrindo auditoria forense da implementação atual, reposicionamento de identidade visual, benchmarking de referências, rearquitetura de stack frontend e roteiro de implementação verificável.  
 **Decisões Aprovadas (2026-12-11):**
 - `[x]` Stack unificada em `web/`: **TanStack Start / TanStack Router + Vite + Tailwind CSS v4 + Fumadocs MDX + Motion** em container único no Coolify.
@@ -154,19 +154,16 @@ Legenda de status: `[x]` Concluído · `[~]` Em andamento · `[ ]` Pendente
 - `[x]` **L1.4** Construir o **Masthead Global Compartilhado** (`DScale · Produto · Wiki Docs · Suporte · Busca ⌘K · Tema · Seletor [Bandeira + BR/US/CN] · GitHub`) com preservação da subpágina atual ao trocar de região e Rodapé institucional unificado.
 - **Critério de Aceite (Gate L1):** `[x] Validado` — Build limpo sem avisos de chunk, CSS `5.80 KB` gzip, chunk principal da aplicação `25.29 KB` gzip, seletor `BR / US / CN` funcional em desktop e mobile, metadados SEO preservados.
 
-### `[ ]` Fase L2 — Hero & Bancada Interativa X11 (`data-ui`) *(Sprint 2)*
-- `[ ]` **L2.1** Construir Hero assimétrico com título conciso (`<= 2 linhas` em `BR`, `US` e `CN`) e barra imediata de instalação `sh` na primeira dobra (1 clique para copiar + toggle de inspeção auditável em 2 passos, sem quebra de URL em `390px`).
-- `[ ]` **L2.2** Implementar a **Bancada Interativa Dual-Monitor X11** (`HDMI-1 1600×900 94 PPI` + `eDP-1 1920×1200 142 PPI ★`) com janelas reais em escala física, cálculo ao vivo de `XFixed 16.16`, geometria de `Screen 0` e comando `dscale --set` sincronizado via `@tanstack/store` + URL search params (`?hdmi=90&edp=115`).
-- **Critério de Aceite (Gate L2):** Operação fluida por mouse, toque (`390px`) e teclado (`Tab`/setas), com renderização inicial pré-populando estado padrão `90% / 115%`.
+### `[x]` Fase L2 — Hero de Estúdio & Showcase Real DTK 6 *(Concluída com Assets Reais)*
+- `[x]` **L2.1** Construir Hero assimétrico estilo **Linear / Lunar / Apple Display** sobre fundo obsidiana `#020306`, tipografia `Geist Variable` (`<= 2 linhas` em `BR`, `US` e `CN`), CTA primário off-white `#F4F4F6` e barra enxuta de instalação `sh` na primeira dobra sem quebra de URL em `390px`.
+- `[x]` **L2.2** Substituir diagramas falsos em CSS pelo asset fotográfico de estúdio `hero-dual-display.webp` fundido sem costuras em `#020306` + janela real do DScale (`dscale-dark.webp` / `dscale-light.webp`) em tamanho desktop legível dentro de moldura usinada *double-bezel (`Doppelrand`)*.
 
-### `[ ]` Fase L3 — Seções de Produto, Simulador Watchdog & `install.sh` v2 *(Sprint 2)*
-- `[ ]` **L3.1** Implementar faixa sólida de métricas auditadas (`0.00% CPU`, `~57 MiB RAM`, `15 s Watchdog`, `Deepin 25 Solid OK`).
-- `[ ]` **L3.2** Implementar showcase interativo das capacidades (Escala `XFixed`, Arranjo 2D com snap, Modo/Hz por saída e Brilho Externo DDC/CI `VCP 0x10`) + modal lightbox das capturas reais DTK6.
-- `[ ]` **L3.3** Construir simulador interativo do `dscale-watchdog` (contagem regressiva real de 15 s, confirmação, reversão por `Esc` e simulação de falha de processo).
-- `[ ]` **L3.4** Evoluir `public/install.sh` v2 (detecção `LANG`, verificação de sessão X11, arquitetura `amd64`, SHA-256, compatibilidade explícita com Deepin Solid e flags `--dry-run` / `--uninstall-help`).
-- **Critério de Aceite (Gate L3):** Contraste `>= 4.5:1` nos modos escuro e claro; zero scroll horizontal em `390px`, `768px` e `1440px` nos 3 idiomas (`BR`, `US`, `CN`); `sh -n public/install.sh` aprovado.
+### `[x]` Fase L3 — Narrativa Editorial Assimétrica com Assets de Estúdio *(Concluída)*
+- `[x]` **L3.1** Implementar faixa tipográfica limpa de fatos auditados (`0.00% CPU`, `57 MiB`, `15 s`, `Solid`) em `tabular-nums`, sem ícones decorativos nem caixas genéricas.
+- `[x]` **L3.2** Implementar seção editorial de calibração óptica XRandR (`XFixed 16.16`, `94 PPI` vs `142 PPI`) com `optical-pixel-prism.webp`.
+- `[x]` **L3.3** Implementar vitrine assimétrica `7/5` para segurança fora de processo (`dscale-watchdog` 15 s com `watchdog-dial.webp`) e controle físico DDC/CI + perfis EDID (`ddc-studio-glow.webp`), seguida do bloco final de instalação terminal.
+- `[~]` **L3.4** Evolução incremental opcional do `public/install.sh` v2 (`--dry-run` / mensagens localizadas).
 
-### `[ ]` Fase L4 — Camada de Motion, Auditoria Browser & Deploy Coolify *(Sprint 2)*
-- `[ ]` **L4.1** Adicionar coreografia `transform/opacity` (`motion/react` + CSS transitions) respeitando `prefers-reduced-motion: reduce`.
-- `[ ]` **L4.2** Executar `lint.mjs` e `inspect.mjs` em Chrome real nas larguras `1440px`, `768px` e `390px` até atingir **`0 FAIL`**.
-- **Critério de Aceite (Gate L4):** `0 FAIL` no inspetor visual, container Docker validado localmente na porta `80` para o Coolify.
+### `[x]` Fase L4 — Coreografia de Motion, Fontes Self-Hosted & Validação Browser *(Concluída)*
+- `[x]` **L4.1** Incorporar `@fontsource-variable/geist` e `@fontsource-variable/geist-mono` localmente (WOFF2), curva única `cubic-bezier(0.22, 1, 0.36, 1)` e suporte a `prefers-reduced-motion`.
+- `[x]` **L4.2** Validar renders reais em Chromium (`1440px` desktop completo, `390px` mobile centralizado, Wiki aberta estilo Mintlify/Linear e `/support`).

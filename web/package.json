@@ -15,6 +15,8 @@
     "preview": "PORT=4173 node server/index.js"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@hono/node-server": "^2.1.11",
     "@primer/octicons-react": "^19.43.1",
     "@tanstack/react-query": "^5.90.0",

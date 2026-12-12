@@ -16,10 +16,10 @@ export function BrandLink({ localeKey }) {
   return (
     <Link
       to={localizePath('/', localeKey)}
-      className="inline-flex items-center gap-2.5 text-[var(--ink-primary)] no-underline font-semibold tracking-tight"
+      className="inline-flex items-center gap-2.5 text-[var(--ink-primary)] no-underline font-medium tracking-[-0.02em]"
     >
-      <img src="/media/dscale.svg" width="30" height="30" alt="" className="shrink-0" />
-      <span className="text-[1.05rem]">DScale</span>
+      <img src="/media/dscale.svg" width="24" height="24" alt="" className="shrink-0 rounded-[5px]" />
+      <span className="text-[0.98rem]">DScale</span>
     </Link>
   )
 }
@@ -79,21 +79,22 @@ export function Masthead() {
 
       <nav
         aria-label={t('navigation')}
-        className="container-shell flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5"
+        className="container-shell flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-h-[56px] py-2"
       >
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-7">
           <BrandLink localeKey={localeKey} />
 
-          <ul className="hidden md:flex items-center gap-1 list-none m-0 p-0">
+          {/* Quiet Borderless Navigation Links (Linear / Raycast pattern) */}
+          <ul className="hidden md:flex items-center gap-5 list-none m-0 p-0">
             {navItems.map(item => (
               <li key={item.id}>
                 <Link
                   to={item.to}
                   aria-current={item.active ? 'page' : undefined}
-                  className={`inline-flex items-center px-3 py-1.5 rounded-md text-[0.9rem] font-medium no-underline transition-colors ${
+                  className={`text-[0.875rem] no-underline transition-colors ${
                     item.active
-                      ? 'bg-[var(--bg-surface-2)] text-[var(--ink-primary)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-1)]'
+                      ? 'text-[var(--ink-primary)] font-medium'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {item.label}
@@ -103,37 +104,36 @@ export function Masthead() {
           </ul>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Global Instant Search Trigger (⌘K) */}
+        {/* Quiet Utility Controls — No Nested Outlined Boxes */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label={`${t('searchButton')} (Ctrl+K)`}
-            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.85rem] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-transparent hover:bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.84rem] border-0 cursor-pointer transition-colors"
           >
-            <Search size={15} strokeWidth={1.9} aria-hidden="true" />
+            <Search size={15} strokeWidth={1.6} aria-hidden="true" />
             <span className="hidden sm:inline">{t('searchButton')}</span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[0.75rem] rounded bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[var(--ink-secondary)]">
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[0.7rem] rounded bg-[var(--bg-surface-2)] text-[var(--ink-muted)]">
               ⌘K
             </kbd>
           </button>
 
-          {/* Theme Switcher: Calibration Dark / Daylight Studio */}
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? t('themeToggleLight') : t('themeToggleDark')}
             title={theme === 'dark' ? t('themeToggleLight') : t('themeToggleDark')}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-transparent hover:bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border-0 cursor-pointer transition-colors"
           >
             {theme === 'dark' ? (
-              <Sun size={16} strokeWidth={1.85} aria-hidden="true" />
+              <Sun size={16} strokeWidth={1.6} aria-hidden="true" />
             ) : (
-              <Moon size={16} strokeWidth={1.85} aria-hidden="true" />
+              <Moon size={16} strokeWidth={1.6} aria-hidden="true" />
             )}
           </button>
 
-          {/* Region & Language Switcher — strictly paired Flag + 2-letter Country Code (BR / US / CN) */}
+          {/* Region Selector: Flag + 2-Letter Country Code (BR / US / CN) */}
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
@@ -141,26 +141,26 @@ export function Masthead() {
               aria-expanded={regionOpen}
               aria-haspopup="menu"
               aria-label={`${t('language')}: ${locale.regionCode} (${locale.nativeName})`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] text-[0.83rem] font-medium cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-2 rounded-lg bg-transparent hover:bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.82rem] font-medium border-0 cursor-pointer transition-colors"
             >
               <img
                 src={locale.flagSrc}
-                width="18"
-                height="13"
+                width="16"
+                height="12"
                 alt=""
                 className="rounded-[2px] shrink-0"
               />
-              <span className="font-mono-tabular font-semibold tracking-wide">
+              <span className="tabular-nums text-[var(--ink-primary)]">
                 {locale.regionCode}
               </span>
-              <ChevronDown size={13} aria-hidden="true" className="text-[var(--ink-secondary)]" />
+              <ChevronDown size={13} strokeWidth={1.6} aria-hidden="true" />
             </button>
 
             {regionOpen && (
               <ul
                 role="menu"
                 aria-label={t('language')}
-                className="absolute right-0 mt-1.5 w-44 list-none m-0 p-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] z-50"
+                className="absolute right-0 mt-1.5 w-44 list-none m-0 p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] z-50"
               >
                 {LOCALE_ORDER.map(key => {
                   const opt = LOCALES[key]
@@ -173,26 +173,26 @@ export function Masthead() {
                         hrefLang={opt.bcp47}
                         lang={opt.bcp47}
                         onClick={() => setRegionOpen(false)}
-                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-[0.86rem] no-underline transition-colors ${
+                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[0.84rem] no-underline transition-colors ${
                           active
-                            ? 'bg-[var(--bg-surface-2)] text-[var(--ink-primary)] font-semibold'
-                            : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-1)] hover:text-[var(--ink-primary)]'
+                            ? 'bg-[var(--bg-surface-2)] text-[var(--ink-primary)] font-medium'
+                            : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         <span className="inline-flex items-center gap-2">
                           <img
                             src={opt.flagSrc}
-                            width="18"
-                            height="13"
+                            width="16"
+                            height="12"
                             alt=""
                             className="rounded-[2px] shrink-0"
                           />
-                          <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
+                          <span className="tabular-nums font-medium text-[var(--ink-primary)]">
                             {opt.regionCode}
                           </span>
                           <span>{opt.nativeName}</span>
                         </span>
-                        {active && <Check size={14} className="text-[var(--accent-cobalt)]" />}
+                        {active && <Check size={14} strokeWidth={1.75} className="text-[var(--ink-primary)]" />}
                       </Link>
                     </li>
                   )
@@ -201,29 +201,27 @@ export function Masthead() {
             )}
           </div>
 
-          {/* GitHub Repository Link */}
           <a
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub — vnschneider/dscale"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] text-[0.85rem] font-medium no-underline transition-colors"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-transparent hover:bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline transition-colors"
           >
             <MarkGithubIcon size={16} />
-            <span className="hidden lg:inline">GitHub</span>
           </a>
         </div>
 
-        {/* Compact Mobile Navigation Row (< 768px) */}
-        <ul className="flex md:hidden w-full items-center gap-1 pt-1 border-t border-[var(--border-subtle)] list-none m-0 p-0">
+        {/* Quiet Mobile Nav Row */}
+        <ul className="flex md:hidden w-full items-center gap-5 pt-1 pb-0.5 list-none m-0 p-0">
           {navItems.map(item => (
-            <li key={item.id} className="flex-1">
+            <li key={item.id}>
               <Link
                 to={item.to}
                 aria-current={item.active ? 'page' : undefined}
-                className={`flex justify-center items-center py-1.5 rounded-md text-[0.84rem] font-medium no-underline ${
+                className={`text-[0.85rem] no-underline ${
                   item.active
-                    ? 'bg-[var(--bg-surface-2)] text-[var(--ink-primary)]'
+                    ? 'text-[var(--ink-primary)] font-medium'
                     : 'text-[var(--ink-secondary)]'
                 }`}
               >

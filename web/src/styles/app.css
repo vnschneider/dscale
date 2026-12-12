@@ -1,63 +1,61 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #0b0f17;
-  --bg-surface-1: #121824;
-  --bg-surface-2: #1a2232;
-  --bg-elevated: #1e273a;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --ink-primary: #f1f5f9;
-  --ink-secondary: #94a3b8;
-  --ink-muted: #7c8da5;
-  --accent-cobalt: #2563eb;
-  --accent-cobalt-hover: #3b82f6;
-  --accent-text: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.14);
-  --accent-contrast: #ffffff;
+  --bg-canvas: #020306;
+  --bg-surface-1: #0b0c0f;
+  --bg-surface-2: #13151a;
+  --bg-elevated: #181a20;
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --ink-primary: #f4f4f6;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+  --cta-bg: #f4f4f6;
+  --cta-bg-hover: #ffffff;
+  --cta-ink: #09090b;
+  --accent-text: #79b8ff;
+  --accent-soft: rgba(121, 184, 255, 0.11);
   --signal-watchdog: #f59e0b;
-  --signal-watchdog-soft: rgba(245, 158, 11, 0.14);
-  --signal-verified: #10b981;
-  --signal-verified-soft: rgba(16, 185, 129, 0.14);
-  --masthead-bg: rgba(11, 15, 23, 0.88);
-  --backdrop-overlay: rgba(4, 7, 13, 0.72);
+  --signal-verified: #34d399;
+  --masthead-bg: rgba(2, 3, 6, 0.78);
+  --backdrop-overlay: rgba(0, 0, 0, 0.76);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #f5f7fa;
+  --bg-canvas: #fafafa;
   --bg-surface-1: #ffffff;
-  --bg-surface-2: #ebf0f6;
+  --bg-surface-2: #f1f2f4;
   --bg-elevated: #ffffff;
-  --border-subtle: rgba(15, 27, 45, 0.1);
-  --border-strong: rgba(15, 27, 45, 0.22);
-  --ink-primary: #0f1b2d;
-  --ink-secondary: #47586e;
-  --ink-muted: #5b6d84;
-  --accent-cobalt: #1d4ed8;
-  --accent-cobalt-hover: #1e40af;
-  --accent-text: #1d4ed8;
-  --accent-soft: rgba(29, 86, 216, 0.1);
-  --accent-contrast: #ffffff;
+  --border-subtle: rgba(0, 0, 0, 0.075);
+  --border-strong: rgba(0, 0, 0, 0.15);
+  --ink-primary: #111113;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --cta-bg: #111113;
+  --cta-bg-hover: #27272a;
+  --cta-ink: #ffffff;
+  --accent-text: #0066cc;
+  --accent-soft: rgba(0, 102, 204, 0.08);
   --signal-watchdog: #b45309;
-  --signal-watchdog-soft: rgba(180, 83, 9, 0.1);
-  --signal-verified: #047857;
-  --signal-verified-soft: rgba(4, 120, 87, 0.1);
-  --masthead-bg: rgba(245, 247, 250, 0.9);
-  --backdrop-overlay: rgba(15, 27, 45, 0.48);
+  --signal-verified: #059669;
+  --masthead-bg: rgba(250, 250, 250, 0.84);
+  --backdrop-overlay: rgba(17, 17, 19, 0.44);
 }
 
 :root {
-  --font-sans: "Inter", "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Geist Variable", "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Strict 5-step typographic scale */
-  --text-display: clamp(2.4rem, 4.4vw, 4.1rem);
-  --text-h2: clamp(1.75rem, 2.8vw, 2.45rem);
-  --text-lead: clamp(1.1rem, 1.3vw, 1.22rem);
-  --text-body: 1.0625rem;
+  --text-display: clamp(2.45rem, 4.6vw, 4.25rem);
+  --text-h2: clamp(1.75rem, 2.85vw, 2.55rem);
+  --text-lead: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  --text-body: 1.03125rem;
   --text-meta: 0.875rem;
 }
 
@@ -94,12 +92,12 @@ samp {
   font-variant-numeric: tabular-nums;
 }
 
-.font-mono-tabular {
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-cobalt);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -108,12 +106,12 @@ samp {
   left: -9999px;
   top: 0.75rem;
   z-index: 100;
-  padding: 0.55rem 1rem;
-  border-radius: 0.5rem;
-  background: var(--accent-cobalt);
-  color: var(--accent-contrast);
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
   font-size: var(--text-meta);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -122,7 +120,7 @@ samp {
 }
 
 .container-shell {
-  width: min(1220px, calc(100% - 2.5rem));
+  width: min(1200px, calc(100% - 3rem));
   margin-inline: auto;
 }
 
@@ -135,26 +133,27 @@ samp {
 .type-display {
   font-size: var(--text-display);
   line-height: 1.04;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  letter-spacing: -0.034em;
+  font-weight: 600;
 }
 
 .type-h2 {
   font-size: var(--text-h2);
-  line-height: 1.1;
-  letter-spacing: -0.028em;
-  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.026em;
+  font-weight: 600;
 }
 
 .type-lead {
   font-size: var(--text-lead);
-  line-height: 1.55;
+  line-height: 1.56;
+  font-weight: 400;
   color: var(--ink-secondary);
 }
 
 .type-body {
   font-size: var(--text-body);
-  line-height: 1.62;
+  line-height: 1.64;
 }
 
 .type-meta {
@@ -162,7 +161,136 @@ samp {
   line-height: 1.45;
 }
 
-/* Shiki Dual Theme Handling (github-light-default / github-dark-default) */
+/* Tactile Pill Buttons (Linear / Raycast specification) */
+.btn-primary-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.65rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  background-color: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-fluid), transform 150ms var(--ease-fluid);
+}
+
+.btn-primary-pill:hover {
+  background-color: var(--cta-bg-hover);
+}
+
+.btn-primary-pill:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.65rem;
+  padding-inline: 1.15rem;
+  border-radius: 9999px;
+  background-color: var(--bg-surface-2);
+  color: var(--ink-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-fluid), border-color 150ms var(--ease-fluid), transform 150ms var(--ease-fluid);
+}
+
+.btn-ghost-pill:hover {
+  border-color: var(--border-strong);
+}
+
+.btn-ghost-pill:active {
+  transform: scale(0.98);
+}
+
+/* Studio Photography Seamless Blending & Gallery Stage */
+.studio-hero-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 92%, transparent 100%),
+    linear-gradient(180deg, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 92%, transparent 100%),
+    linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (max-width: 1023px) {
+  .studio-hero-mask {
+    -webkit-mask-image: radial-gradient(ellipse 92% 88% at 55% 48%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 88% at 55% 48%, #000 62%, transparent 100%);
+  }
+}
+
+.studio-photo-stage {
+  position: relative;
+  background-color: #020306;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+[data-theme="light"] .studio-photo-stage {
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.22);
+}
+
+.studio-photo-vignette {
+  -webkit-mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 66%, transparent 100%);
+}
+
+/* Double-Bezel (Doppelrand) Machined Window Enclosure */
+.double-bezel {
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px var(--border-subtle);
+}
+
+[data-theme="light"] .double-bezel {
+  background: rgba(0, 0, 0, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 48px -18px rgba(0, 0, 0, 0.12);
+}
+
+.double-bezel-inner {
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--bg-surface-1);
+}
+
+/* Subtle Hardware Settle Motion (Instant LCP visibility, zero opacity-0 flash) */
+@keyframes riseIn {
+  from {
+    opacity: 0.92;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise-1 {
+  animation: riseIn 320ms var(--ease-fluid) both;
+}
+
+.animate-rise-2 {
+  animation: riseIn 360ms var(--ease-fluid) 40ms both;
+}
+
+.animate-rise-3 {
+  animation: riseIn 400ms var(--ease-fluid) 80ms both;
+}
+
+/* Shiki Dual Theme Handling */
 [data-theme="dark"] .shiki,
 [data-theme="dark"] .shiki span {
   color: var(--shiki-dark) !important;
@@ -175,50 +303,56 @@ samp {
   background-color: var(--bg-surface-2) !important;
 }
 
-/* Wiki MDX Article Typography */
+/* Open Mintlify/Linear-Style Wiki Prose */
 .wiki-prose {
-  max-width: 72ch;
+  max-width: 68ch;
   color: var(--ink-primary);
-  font-size: var(--text-body);
-  line-height: 1.68;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .wiki-prose h1 {
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  font-size: clamp(1.9rem, 3vw, 2.45rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  font-weight: 600;
   margin: 0 0 1rem;
 }
 
 .wiki-prose h2 {
-  font-size: clamp(1.4rem, 2.1vw, 1.75rem);
-  line-height: 1.2;
+  font-size: 1.42rem;
+  line-height: 1.24;
   letter-spacing: -0.02em;
-  font-weight: 650;
-  margin: 2.4rem 0 0.85rem;
-  padding-top: 1.25rem;
+  font-weight: 600;
+  margin: 2.5rem 0 0.8rem;
+  padding-top: 1.4rem;
   border-top: 1px solid var(--border-subtle);
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 5rem;
 }
 
 .wiki-prose h3 {
-  font-size: 1.18rem;
-  line-height: 1.3;
-  font-weight: 600;
-  margin: 1.75rem 0 0.6rem;
-  scroll-margin-top: 5.5rem;
+  font-size: 1.12rem;
+  line-height: 1.35;
+  font-weight: 500;
+  margin: 1.75rem 0 0.55rem;
+  scroll-margin-top: 5rem;
 }
 
 .wiki-prose p {
   margin: 0 0 1.1rem;
+  color: var(--ink-secondary);
+}
+
+.wiki-prose strong {
   color: var(--ink-primary);
+  font-weight: 500;
 }
 
 .wiki-prose ul,
 .wiki-prose ol {
   margin: 0 0 1.25rem;
-  padding-left: 1.35rem;
+  padding-left: 1.3rem;
+  color: var(--ink-secondary);
 }
 
 .wiki-prose li {
@@ -231,56 +365,51 @@ samp {
   text-underline-offset: 3px;
 }
 
-.wiki-prose a:hover {
-  color: var(--accent-cobalt-hover);
-}
-
 .wiki-prose :not(pre) > code {
-  padding: 0.16rem 0.42rem;
-  border-radius: 0.35rem;
+  padding: 0.14rem 0.38rem;
+  border-radius: 5px;
   background: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.9em;
+  color: var(--ink-primary);
+  font-size: 0.875em;
 }
 
 .wiki-prose pre {
-  margin: 1.15rem 0 1.45rem;
+  margin: 1.2rem 0 1.5rem;
   padding: 1rem 1.15rem;
-  border-radius: 0.65rem;
+  border-radius: 10px;
   background: var(--bg-surface-1);
   border: 1px solid var(--border-subtle);
   overflow-x: auto;
-  font-size: 0.875rem;
-  line-height: 1.58;
+  font-size: 0.85rem;
+  line-height: 1.6;
 }
 
 .wiki-prose blockquote {
-  margin: 1.25rem 0;
+  margin: 1.35rem 0;
   padding: 0.85rem 1.1rem;
-  border-left: 3px solid var(--accent-cobalt);
+  border-left: 2px solid var(--border-strong);
   background: var(--bg-surface-1);
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 8px 8px 0;
   color: var(--ink-secondary);
 }
 
 .wiki-prose table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.25rem 0 1.6rem;
-  font-size: var(--text-meta);
+  margin: 1.3rem 0 1.7rem;
+  font-size: 0.875rem;
 }
 
 .wiki-prose th,
 .wiki-prose td {
   text-align: left;
-  padding: 0.65rem 0.8rem;
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .wiki-prose th {
-  font-weight: 600;
-  color: var(--ink-secondary);
-  background: var(--bg-surface-1);
+  font-weight: 500;
+  color: var(--ink-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

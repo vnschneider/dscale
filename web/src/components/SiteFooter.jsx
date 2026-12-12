@@ -17,35 +17,35 @@ export function SiteFooter() {
   const t = getTranslator(localeKey)
 
   return (
-    <footer className="mt-20 bg-[var(--bg-surface-1)]">
-      <div className="container-shell py-12 grid gap-8 md:grid-cols-[1.5fr_1fr_1fr]">
-        <div className="space-y-3">
+    <footer className="mt-24 pt-14 pb-16 bg-[var(--bg-canvas)]">
+      <div className="container-shell grid gap-10 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="flex flex-col gap-3">
           <BrandLink localeKey={localeKey} />
-          <p className="type-meta text-[var(--ink-secondary)] max-w-[44ch] m-0">
+          <p className="type-meta text-[var(--ink-muted)] max-w-[44ch] m-0">
             {t('independent')}
           </p>
-          <p className="type-meta text-[var(--ink-secondary)] m-0">
+          <p className="type-meta text-[var(--ink-muted)] m-0">
             {t('creator')}{' '}
             <a
               href="https://github.com/vnschneider"
               target="_blank"
               rel="noreferrer"
-              className="text-[var(--ink-primary)] underline underline-offset-4 hover:text-[var(--accent-cobalt)]"
+              className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
             >
               Vinicius Schneider
             </a>
           </p>
         </div>
 
-        <div className="space-y-2.5">
-          <h3 className="type-meta font-semibold text-[var(--ink-primary)] m-0">
+        <div className="flex flex-col gap-3">
+          <span className="text-[0.82rem] font-medium text-[var(--ink-primary)]">
             {t('project')}
-          </h3>
-          <ul className="list-none m-0 p-0 space-y-2 type-meta">
+          </span>
+          <ul className="list-none m-0 p-0 flex flex-col gap-2 text-[0.85rem]">
             <li>
               <Link
                 to={localizePath('/', localeKey)}
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
               >
                 {t('navProduct')}
               </Link>
@@ -53,7 +53,7 @@ export function SiteFooter() {
             <li>
               <Link
                 to={localizePath('/docs', localeKey)}
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
               >
                 {t('navWiki')}
               </Link>
@@ -61,7 +61,7 @@ export function SiteFooter() {
             <li>
               <Link
                 to={localizePath('/support', localeKey)}
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
               >
                 {t('navSupport')}
               </Link>
@@ -69,27 +69,27 @@ export function SiteFooter() {
             <li>
               <a
                 href="/llms.txt"
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline font-mono-tabular"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
               >
-                /llms.txt
+                llms.txt
               </a>
             </li>
           </ul>
         </div>
 
-        <div className="space-y-2.5">
-          <h3 className="type-meta font-semibold text-[var(--ink-primary)] m-0">
+        <div className="flex flex-col gap-3">
+          <span className="text-[0.82rem] font-medium text-[var(--ink-primary)]">
             {t('openSource')}
-          </h3>
-          <ul className="list-none m-0 p-0 space-y-2 type-meta">
+          </span>
+          <ul className="list-none m-0 p-0 flex flex-col gap-2 text-[0.85rem]">
             <li>
               <a
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
+                className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
               >
-                <MarkGithubIcon size={15} />
+                <MarkGithubIcon size={14} />
                 <span>vnschneider/dscale</span>
               </a>
             </li>
@@ -98,7 +98,7 @@ export function SiteFooter() {
                 href={RELEASE_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline font-mono-tabular"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline tabular-nums"
               >
                 Release v{RELEASE_VERSION}
               </a>
@@ -108,7 +108,7 @@ export function SiteFooter() {
                 href={`${REPO_URL}/blob/main/LICENSE`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline font-mono-tabular"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline"
               >
                 GPL-3.0-or-later
               </a>

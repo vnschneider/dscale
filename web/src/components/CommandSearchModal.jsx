@@ -175,18 +175,19 @@ export function CommandSearchModal() {
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <Icon
-                        size={17}
-                        className="mt-0.5 shrink-0 text-[var(--accent-cobalt)]"
+                        size={16}
+                        strokeWidth={1.6}
+                        className="mt-0.5 shrink-0 text-[var(--ink-muted)]"
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           {entry.moduleTitle && (
-                            <span className="text-[0.76rem] font-mono-tabular px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--ink-secondary)]">
+                            <span className="text-[0.74rem] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] text-[var(--ink-muted)]">
                               {entry.moduleTitle}
                             </span>
                           )}
-                          <span className="font-semibold text-[0.93rem] text-[var(--ink-primary)]">
+                          <span className="font-medium text-[0.9rem] text-[var(--ink-primary)]">
                             {entry.title}
                           </span>
                         </div>
@@ -198,9 +199,10 @@ export function CommandSearchModal() {
                       </div>
                     </div>
                     <ArrowRight
-                      size={15}
+                      size={14}
+                      strokeWidth={1.6}
                       className={`mt-1 shrink-0 ${
-                        active ? 'text-[var(--accent-cobalt)]' : 'opacity-40'
+                        active ? 'text-[var(--ink-primary)]' : 'opacity-30'
                       }`}
                     />
                   </button>

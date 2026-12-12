@@ -1,18 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  Copy,
-  Search,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react'
 import { DOCS_META } from '../generated/content-index.js'
 import { getTranslator, REPO_URL } from '../lib/i18n.js'
 import { MDX_COMPONENTS_BY_LOCALE } from '../lib/mdx-registry.js'
-import { setSearchOpen } from '../lib/ui-store.js'
 
 export function WikiPage({ localeKey, slug = 'overview' }) {
   const t = getTranslator(localeKey)
@@ -70,40 +61,25 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
       const mdText = res.ok ? await res.text() : `# ${currentMeta.title}\n\n${currentMeta.description}`
       await navigator.clipboard.writeText(mdText)
       setCopiedMd(true)
-      setTimeout(() => setCopiedMd(false), 2200)
+      setTimeout(() => setCopiedMd(false), 2000)
     } catch {
       setCopiedMd(false)
     }
   }
 
   return (
-    <div className="container-shell pt-8 pb-12">
-      <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_220px] items-start">
-        {/* Left Sidebar — Hierarchical Wiki Modules */}
-        <aside className="lg:sticky lg:top-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-4 space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
-            <span className="inline-flex items-center gap-2 font-semibold text-[0.9rem]">
-              <BookOpen size={16} className="text-[var(--accent-cobalt)]" />
-              <span>{t('wikiTitle')}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t('searchButton')}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.76rem] cursor-pointer"
-            >
-              <Search size={12} />
-              <kbd className="font-mono-tabular">⌘K</kbd>
-            </button>
-          </div>
-
-          <nav aria-label={t('wikiModulesTitle')} className="space-y-4">
+    <div className="container-shell pt-10 pb-16">
+      {/* Open 3-Column Documentation Layout (Mintlify / Linear Docs — Zero Nested Card Boxes) */}
+      <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_200px] items-start">
+        {/* Left Navigation Rail */}
+        <aside className="lg:sticky lg:top-20 lg:pr-4">
+          <nav aria-label={t('wikiModulesTitle')} className="flex flex-col gap-6">
             {groupedModules.map(([moduleName, items]) => (
-              <div key={moduleName} className="space-y-1">
-                <div className="px-2 text-[0.78rem] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+              <div key={moduleName} className="flex flex-col gap-1.5">
+                <span className="text-[0.78rem] font-medium text-[var(--ink-primary)]">
                   {moduleName}
-                </div>
-                <ul className="list-none m-0 p-0 space-y-0.5">
+                </span>
+                <ul className="list-none m-0 p-0 border-l border-[var(--border-subtle)] flex flex-col">
                   {items.map(item => {
                     const active = item.slug === currentMeta.slug
                     return (
@@ -111,10 +87,10 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
                         <Link
                           to={item.url}
                           aria-current={active ? 'page' : undefined}
-                          className={`block px-2.5 py-1.5 rounded-md text-[0.88rem] no-underline transition-colors ${
+                          className={`block pl-3.5 py-1.5 -ml-px border-l text-[0.86rem] no-underline transition-colors ${
                             active
-                              ? 'bg-[var(--accent-soft)] text-[var(--accent-cobalt)] font-semibold'
-                              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-2)]'
+                              ? 'border-[var(--ink-primary)] text-[var(--ink-primary)] font-medium'
+                              : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                           }`}
                         >
                           {item.title}
@@ -128,20 +104,20 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
           </nav>
         </aside>
 
-        {/* Center — Compiled MDX Article */}
-        <article className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-6 sm:p-8 lg:p-10">
-          <header className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[var(--border-subtle)]">
-            <span className="font-mono-tabular text-[0.8rem] px-2.5 py-1 rounded bg-[var(--bg-surface-2)] text-[var(--accent-cobalt)] font-semibold">
+        {/* Center Open Prose Column */}
+        <article className="min-w-0">
+          <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6">
+            <span className="text-[0.81rem] text-[var(--ink-muted)]">
               {currentMeta.moduleTitle}
             </span>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-3 text-[0.8rem]">
               <button
                 type="button"
                 onClick={handleCopyMarkdown}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.8rem] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-subtle)] cursor-pointer transition-colors"
               >
-                {copiedMd ? <Check size={13} className="text-[var(--signal-verified)]" /> : <Copy size={13} />}
+                {copiedMd ? <Check size={13} strokeWidth={1.7} /> : <Copy size={13} strokeWidth={1.6} />}
                 <span>{copiedMd ? t('wikiCopiedMarkdown') : t('wikiCopyMarkdown')}</span>
               </button>
 
@@ -149,10 +125,10 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
                 href={`${REPO_URL}/blob/dev/${currentMeta.editPath}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.8rem] no-underline transition-colors"
+                className="inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] no-underline transition-colors"
               >
                 <span>{t('wikiEditGithub')}</span>
-                <ArrowUpRight size={13} />
+                <ArrowUpRight size={13} strokeWidth={1.6} />
               </a>
             </div>
           </header>
@@ -161,18 +137,17 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
             <MdxContent />
           </div>
 
-          {/* Prev / Next Footer Pagination */}
-          <footer className="mt-10 pt-6 border-t border-[var(--border-subtle)] grid gap-3 sm:grid-cols-2">
+          <footer className="mt-14 pt-8 border-t border-[var(--border-subtle)] max-w-[68ch] flex items-center justify-between gap-4">
             {prevPage ? (
               <Link
                 to={prevPage.url}
-                className="flex flex-col gap-1 p-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] no-underline transition-colors"
+                className="flex flex-col gap-1 no-underline group"
               >
-                <span className="inline-flex items-center gap-1 text-[0.78rem] text-[var(--ink-secondary)]">
+                <span className="inline-flex items-center gap-1 text-[0.78rem] text-[var(--ink-muted)]">
                   <ArrowLeft size={13} />
                   {t('wikiPrev')}
                 </span>
-                <span className="font-semibold text-[0.92rem] text-[var(--ink-primary)]">
+                <span className="text-[0.92rem] font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)] transition-colors">
                   {prevPage.title}
                 </span>
               </Link>
@@ -183,13 +158,13 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
             {nextPage ? (
               <Link
                 to={nextPage.url}
-                className="flex flex-col items-end text-right gap-1 p-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] no-underline transition-colors"
+                className="flex flex-col items-end text-right gap-1 no-underline group"
               >
-                <span className="inline-flex items-center gap-1 text-[0.78rem] text-[var(--ink-secondary)]">
+                <span className="inline-flex items-center gap-1 text-[0.78rem] text-[var(--ink-muted)]">
                   {t('wikiNext')}
                   <ArrowRight size={13} />
                 </span>
-                <span className="font-semibold text-[0.92rem] text-[var(--ink-primary)]">
+                <span className="text-[0.92rem] font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)] transition-colors">
                   {nextPage.title}
                 </span>
               </Link>
@@ -199,23 +174,23 @@ export function WikiPage({ localeKey, slug = 'overview' }) {
           </footer>
         </article>
 
-        {/* Right Column — Scrollspy Table of Contents */}
+        {/* Right Scrollspy TOC */}
         {currentMeta.headings?.length > 0 && (
-          <aside className="hidden xl:block sticky top-20 space-y-2.5">
-            <div className="text-[0.8rem] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+          <aside className="hidden xl:block sticky top-20 flex flex-col gap-2.5">
+            <span className="text-[0.78rem] font-medium text-[var(--ink-primary)]">
               {t('wikiOnThisPage')}
-            </div>
-            <ul className="list-none m-0 p-0 space-y-1.5 border-l border-[var(--border-subtle)] pl-3">
+            </span>
+            <ul className="list-none m-0 p-0 flex flex-col gap-2">
               {currentMeta.headings.map(h => {
                 const active = activeHeading === h.id
                 return (
                   <li key={h.id} className={h.level === 3 ? 'pl-2.5' : ''}>
                     <a
                       href={`#${h.id}`}
-                      className={`block text-[0.83rem] leading-snug no-underline transition-colors ${
+                      className={`block text-[0.81rem] leading-snug no-underline transition-colors ${
                         active
-                          ? 'text-[var(--accent-cobalt)] font-semibold'
-                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                          ? 'text-[var(--ink-primary)] font-medium'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink-secondary)]'
                       }`}
                     >
                       {h.text}

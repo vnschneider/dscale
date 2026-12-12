@@ -1,15 +1,6 @@
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  ArrowUpRight,
-  Check,
-  Copy,
-  Cpu,
-  GitPullRequest,
-  ShieldCheck,
-  Terminal,
-} from 'lucide-react'
-import { MarkGithubIcon } from '@primer/octicons-react'
+import { ArrowUpRight, Check, Copy } from 'lucide-react'
 import { getTranslator, RELEASE_VERSION, REPO_URL } from '../lib/i18n.js'
 
 const BASELINE_HARDWARE = [
@@ -21,7 +12,6 @@ const BASELINE_HARDWARE = [
     scales: '115% + 90%',
     ddc: 'Supported (VCP 0x10)',
     solid: 'Solid Enabled',
-    status: 'Verified',
   },
 ]
 
@@ -74,163 +64,142 @@ export function SupportPage({ localeKey }) {
   const rows = matrixQuery.data || BASELINE_HARDWARE
 
   return (
-    <div className="container-shell pt-10 pb-12 space-y-10">
-      <header className="space-y-3 max-w-3xl">
-        <h1 className="type-h2 m-0">{t('supportTitle')}</h1>
+    <div className="container-shell pt-12 pb-16 flex flex-col gap-16">
+      <header className="flex flex-col gap-3 max-w-2xl">
+        <h1 className="type-h2 m-0 text-[var(--ink-primary)]">{t('supportTitle')}</h1>
         <p className="type-lead m-0">{t('supportSubtitle')}</p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        {/* DScale Doctor & Emergency CLI Card (Foundation for Sprint 4 Full Analyzer) */}
-        <section className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-1)] p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h2 className="text-[1.15rem] font-semibold m-0 inline-flex items-center gap-2">
-              <Terminal size={19} className="text-[var(--accent-cobalt)]" />
-              <span>{t('supportDoctorTitle')}</span>
+      <div className="grid gap-12 lg:grid-cols-12 items-start">
+        {/* Terminal Diagnostics & Instant Recovery */}
+        <section className="lg:col-span-7 flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-[1.15rem] font-medium m-0 text-[var(--ink-primary)]">
+              {t('supportDoctorTitle')}
             </h2>
-            <span className="inline-flex items-center gap-1 text-[0.78rem] font-mono-tabular px-2 py-0.5 rounded bg-[var(--signal-verified-soft)] text-[var(--signal-verified)] font-semibold">
-              <ShieldCheck size={13} />
-              Privacy-Sanitized JSON
-            </span>
+            <p className="type-meta text-[var(--ink-secondary)] m-0 max-w-[56ch]">
+              {t('supportDoctorBody')}
+            </p>
           </div>
 
-          <p className="type-meta text-[var(--ink-secondary)] m-0">
-            {t('supportDoctorBody')}
-          </p>
-
-          {[
-            { id: 'diag', label: 'Exportar diagnóstico sanitizado', cmd: 'dscale --diagnose' },
-            { id: 'reset', label: 'Recuperação imediata X11 (100% nativo)', cmd: 'DISPLAY=:0 dscale --reset' },
-          ].map(item => (
-            <div key={item.id} className="space-y-1.5">
-              <div className="text-[0.8rem] text-[var(--ink-secondary)] font-medium">
-                {item.label}
-              </div>
-              <div className="flex items-center gap-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-3 py-2">
-                <code className="flex-1 overflow-x-auto whitespace-nowrap text-[0.85rem] text-[var(--ink-primary)]">
-                  {item.cmd}
-                </code>
+          <div className="flex flex-col gap-3">
+            {[
+              { id: 'diag', label: 'JSON diagnóstico sanitizado', cmd: 'dscale --diagnose' },
+              { id: 'reset', label: 'Restaurar 100% nativo via TTY/Terminal', cmd: 'DISPLAY=:0 dscale --reset' },
+            ].map(item => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] px-4 py-3"
+              >
+                <div className="min-w-0 flex items-center gap-3">
+                  <span className="text-[var(--ink-muted)] font-mono text-[0.82rem] select-none">$</span>
+                  <code className="overflow-x-auto whitespace-nowrap text-[0.86rem] text-[var(--ink-primary)]">
+                    {item.cmd}
+                  </code>
+                </div>
                 <button
                   type="button"
                   onClick={() => copyText(item.id, item.cmd)}
-                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--bg-surface-2)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--ink-primary)] text-[0.78rem] cursor-pointer"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-[0.78rem] border-0 cursor-pointer transition-colors"
                 >
-                  {copiedCmd === item.id ? <Check size={13} className="text-[var(--signal-verified)]" /> : <Copy size={13} />}
+                  {copiedCmd === item.id ? <Check size={13} strokeWidth={1.7} /> : <Copy size={13} strokeWidth={1.6} />}
                   <span>{copiedCmd === item.id ? t('copied') : t('copy')}</span>
                 </button>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
 
-        {/* Server-Cached GitHub Repository Pulse (Zero Client Rate-Limit) */}
-        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-6 space-y-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[1.1rem] font-semibold m-0 inline-flex items-center gap-2">
-              <MarkGithubIcon size={18} />
-              <span>{t('supportGithubTitle')}</span>
-            </h2>
-          </div>
+        {/* Quiet Repository Status */}
+        <section className="lg:col-span-5 flex flex-col gap-5">
+          <h2 className="text-[1.15rem] font-medium m-0 text-[var(--ink-primary)]">
+            {t('supportGithubTitle')}
+          </h2>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3.5">
-              <div className="text-[0.78rem] text-[var(--ink-secondary)]">{t('supportOpenIssues')}</div>
-              <div className="font-mono-tabular text-[1.45rem] font-bold text-[var(--ink-primary)]">
+          <div className="grid grid-cols-2 gap-6 py-2">
+            <div className="flex flex-col gap-1">
+              <span className="tabular-nums text-[1.75rem] leading-none font-medium text-[var(--ink-primary)]">
                 {gh.openIssues}
-              </div>
+              </span>
+              <span className="text-[0.82rem] text-[var(--ink-muted)]">{t('supportOpenIssues')}</span>
             </div>
-            <div className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3.5">
-              <div className="text-[0.78rem] text-[var(--ink-secondary)]">{t('supportLatestRelease')}</div>
-              <div className="font-mono-tabular text-[1.45rem] font-bold text-[var(--signal-verified)]">
+            <div className="flex flex-col gap-1">
+              <span className="tabular-nums text-[1.75rem] leading-none font-medium text-[var(--ink-primary)]">
                 {gh.latestRelease}
-              </div>
+              </span>
+              <span className="text-[0.82rem] text-[var(--ink-muted)]">{t('supportLatestRelease')}</span>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <div className="text-[0.8rem] text-[var(--ink-secondary)] font-medium">
-              {t('supportContributors')}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(gh.contributors || BASELINE_GITHUB.contributors).map(person => (
-                <a
-                  key={person.login}
-                  href={`https://github.com/${person.login}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[0.82rem] text-[var(--ink-primary)] no-underline"
-                >
-                  <img
-                    src={person.avatar}
-                    width="22"
-                    height="22"
-                    alt=""
-                    className="rounded-full"
-                  />
-                  <span className="font-mono-tabular">@{person.login}</span>
-                </a>
-              ))}
-            </div>
+          <div className="flex flex-wrap gap-2">
+            {(gh.contributors || BASELINE_GITHUB.contributors).map(person => (
+              <a
+                key={person.login}
+                href={`https://github.com/${person.login}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 pr-3 pl-1.5 py-1 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[0.82rem] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline transition-colors"
+              >
+                <img src={person.avatar} width="20" height="20" alt="" className="rounded-full" />
+                <span>@{person.login}</span>
+              </a>
+            ))}
           </div>
 
-          <div className="flex flex-wrap gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href={`${REPO_URL}/issues/new`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-hover)] text-[var(--accent-contrast)] text-[0.85rem] font-semibold no-underline"
+              className="btn-primary-pill !h-9 !px-4 !text-[0.84rem]"
             >
-              <GitPullRequest size={15} />
               <span>{t('supportOpenIssueBtn')}</span>
             </a>
             <a
               href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-[var(--border-strong)] text-[var(--ink-primary)] text-[0.85rem] no-underline"
+              className="inline-flex items-center gap-1 text-[0.84rem] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
             >
               <span>{t('supportDiscussionsBtn')}</span>
-              <ArrowUpRight size={14} />
+              <ArrowUpRight size={14} strokeWidth={1.6} />
             </a>
           </div>
         </section>
       </div>
 
-      {/* SQLite-Backed Community Hardware Compatibility Matrix */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-[1.15rem] font-semibold m-0 inline-flex items-center gap-2">
-            <Cpu size={18} className="text-[var(--accent-cobalt)]" />
-            <span>{t('supportMatrixTitle')}</span>
+      {/* Open SQLite Hardware Compatibility Table */}
+      <section className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-[1.15rem] font-medium m-0 text-[var(--ink-primary)]">
+            {t('supportMatrixTitle')}
           </h2>
-          <p className="type-meta text-[var(--ink-secondary)] m-0">
+          <p className="type-meta text-[var(--ink-muted)] m-0">
             {t('supportMatrixSubtitle')}
           </p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[0.85rem]">
+          <table className="w-full border-collapse text-left text-[0.86rem]">
             <thead>
-              <tr className="border-b border-[var(--border-strong)] text-[var(--ink-secondary)]">
-                <th className="py-2.5 pr-4 font-semibold">Hardware</th>
-                <th className="py-2.5 pr-4 font-semibold">GPU / Driver</th>
-                <th className="py-2.5 pr-4 font-semibold">Outputs &amp; PPI</th>
-                <th className="py-2.5 pr-4 font-semibold">Scales</th>
-                <th className="py-2.5 pr-4 font-semibold">DDC/CI</th>
-                <th className="py-2.5 font-semibold">Deepin Solid</th>
+              <tr className="border-b border-[var(--border-strong)] text-[var(--ink-muted)]">
+                <th className="py-3 pr-4 font-medium">Hardware</th>
+                <th className="py-3 pr-4 font-medium">GPU / Driver</th>
+                <th className="py-3 pr-4 font-medium">Outputs</th>
+                <th className="py-3 pr-4 font-medium">Scales</th>
+                <th className="py-3 pr-4 font-medium">DDC/CI</th>
+                <th className="py-3 font-medium">Solid</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(row => (
                 <tr key={row.id} className="border-b border-[var(--border-subtle)]">
-                  <td className="py-3 pr-4 font-medium text-[var(--ink-primary)]">{row.device}</td>
-                  <td className="py-3 pr-4 text-[var(--ink-secondary)]">{row.gpu}</td>
-                  <td className="py-3 pr-4 font-mono-tabular text-[0.81rem]">{row.displays}</td>
-                  <td className="py-3 pr-4 font-mono-tabular font-semibold text-[var(--accent-cobalt)]">
-                    {row.scales}
-                  </td>
-                  <td className="py-3 pr-4 text-[var(--ink-secondary)]">{row.ddc}</td>
-                  <td className="py-3 font-mono-tabular text-[var(--signal-verified)]">{row.solid}</td>
+                  <td className="py-3.5 pr-4 font-medium text-[var(--ink-primary)]">{row.device}</td>
+                  <td className="py-3.5 pr-4 text-[var(--ink-secondary)]">{row.gpu}</td>
+                  <td className="py-3.5 pr-4 tabular-nums text-[var(--ink-secondary)]">{row.displays}</td>
+                  <td className="py-3.5 pr-4 tabular-nums font-medium text-[var(--ink-primary)]">{row.scales}</td>
+                  <td className="py-3.5 pr-4 text-[var(--ink-secondary)]">{row.ddc}</td>
+                  <td className="py-3.5 text-[var(--signal-verified)]">{row.solid}</td>
                 </tr>
               ))}
             </tbody>
