@@ -1,0 +1,28 @@
+---
+title: XRandR 矩阵原理 (XFixed 16.16 与 EDID)
+description: 与 xrandr 逐位一致的 XFixed 16.16 定点运算、三阶段 Screen 0 事务更新与脱敏 EDID 解析。
+module: 核心原理
+order: 6
+keywords: xfixed 16.16 xdoubletofixed 变换矩阵 crtc screen0 edid 0xfc 0xfe
+---
+
+# XRandR 矩阵原理（`XFixed 16.16` 与 EDID）
+
+DScale 的 `ScaleMath` 引擎严格复现 `<X11/extensions/Xrender.h>` 中 `XDoubleToFixed` 的 16.16 定点截断算法，消除 1 像素黑边与 `BadMatch` 异常。
+
+## `XFixed 16.16` 定点换算
+
+对于界面缩放百分比 `P`（`80` 至 `200`），CRTC 对角变换系数为 `f = 100.0 / P`：
+
+```cpp
+int32_t fixed = static_cast<int32_t>(factor * 65536.0);
+double effectiveFactor = static_cast<double>(fixed) / 65536.0;
+int logicalWidth = static_cast<int>(std::ceil(nativeWidth * effectiveFactor));
+int logicalHeight = static_cast<int>(std::ceil(nativeHeight * effectiveFactor));
+```
+
+| 界面缩放 | 理想系数 | `XFixed` (`int32`) | 实际生效系数 | `1600×900` → 逻辑尺寸 | `1920×1200` → 逻辑尺寸 |
+| --- | --- | --- | --- | --- | --- |
+| `90%` | `1.111111` | `72817` | `1.111099` | `1778 × 1000` | `2134 × 1334` |
+| `100%` | `1.000000` | `65536` | `1.000000` | `1600 × 900` | `1920 × 1200` |
+| `115%` | `0.869565` | `56987` | `0.869553` | `1392 × 783` | `1670 × 1044` |

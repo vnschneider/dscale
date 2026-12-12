@@ -1,0 +1,37 @@
+---
+title: Referência de CLI & Automação
+description: Todos os comandos de terminal do DScale para inspeção JSON, aplicação transacional, perfis e diagnóstico sanitizado.
+module: CLI & Automação
+order: 4
+keywords: cli terminal --list --status --set --profile --reset --diagnose json
+---
+
+# Referência de CLI & Automação
+
+O binário `dscale` opera tanto como aplicativo gráfico quanto como ferramenta completa de linha de comando para scripts, atalhos e recuperação remota via SSH/TTY.
+
+## Comandos Principais
+
+```bash
+# Listar saídas conectadas, resolução nativa, PPI e escala atual
+dscale --list
+
+# Exportar snapshot completo da topologia X11 em JSON
+dscale --status --json
+
+# Aplicar escalas simultâneas com rollback interativo de 15 s no terminal
+dscale --set HDMI-1 90 --set eDP-1 115
+
+# Aplicar perfil salvo sem prompt interativo (para scripts validados)
+dscale --profile "Estacao de Trabalho" --confirm
+
+# Restaurar imediatamente todas as saídas para 100% nativo
+dscale --reset
+
+# Gerar relatório JSON sanitizado para suporte técnico
+dscale --diagnose
+```
+
+## Semântica de Segurança no Terminal
+
+Quando `--set` ou `--profile` é executado em um terminal interativo (`isatty`) **sem** a flag `--confirm`, o `dscale` inicia o `dscale-watchdog` exatamente como na interface gráfica e aguarda `Enter` dentro de 15 segundos antes de confirmar a transação.

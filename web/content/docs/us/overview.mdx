@@ -1,0 +1,29 @@
+---
+title: Overview & Architecture
+description: How DScale delivers independent per-monitor scaling on Deepin 25 (X11) using C++20, Qt 6, DTK 6, and XRandR.
+module: Getting Started
+order: 1
+keywords: deepin 25 x11 xrandr dtk6 qt6 solid per-monitor scaling
+---
+
+# Overview & Architecture
+
+**DScale** is a native display scale and topology manager for **Deepin 25 (`crimson`) on X11**, built with **C++20, Qt 6.8, DTK 6, and `libXrandr`**.
+
+> **X11 Technical Transparency:** Xorg applies per-output framebuffer transformation matrices (`XFixed 16.16`) while preserving each panel's native physical resolution and refresh rate (`Hz`). This is not native independent per-monitor Wayland DPI; Wayland and Treeland sessions are safely detected and blocked.
+
+## Why DScale Exists
+
+Pairing a high-density laptop panel (**`1920×1200` 16" · `142 PPI`**) with an external desktop monitor (**`1600×900` 20" · `94 PPI`**) under X11's single global DPI forces an uncomfortable compromise:
+
+| Configuration | External Monitor (`94 PPI`) | Laptop Panel (`142 PPI`) |
+| --- | --- | --- |
+| Global `100%` | Sharp and spacious | Tiny text and UI controls |
+| Global `125%` | Oversized windows, cramped workspace | Comfortable |
+| **DScale (`90%` + `115%`)** | **`1778×1000` roomy logical area** | **`1670×1044` balanced readability** |
+
+## Engineering Pillars
+
+- **Zero Background Polling:** event-driven X11 file descriptor monitoring via `QSocketNotifier` (`RRScreenChangeNotify` / `RROutputChangeNotify`) plus `PrepareForSleep` D-Bus resume handling (`0.00%` idle CPU).
+- **Out-of-Process Transactional Safety:** `/usr/lib/dscale/dscale-watchdog` restores the prior XRandR snapshot after **15 seconds** on a monotonic clock if unconfirmed or if the GUI freezes.
+- **Deepin Solid Compatible:** installs cleanly into `/usr/bin/dscale` through Deepin's official APT adapter with `Immutable mode: true` untouched.
