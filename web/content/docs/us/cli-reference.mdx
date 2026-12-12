@@ -1,0 +1,37 @@
+---
+title: CLI Reference & Automation
+description: Complete terminal flags for JSON topology inspection, transactional scale changes, profiles, and sanitized diagnostics.
+module: CLI & Automation
+order: 4
+keywords: cli terminal --list --status --set --profile --reset --diagnose json
+---
+
+# CLI Reference & Automation
+
+The `dscale` binary functions both as a native DTK 6 desktop app and a full command-line utility for scripting, shortcuts, and SSH/TTY recovery.
+
+## Core Commands
+
+```bash
+# List connected outputs, native modes, PPI, and active scale
+dscale --list
+
+# Export full X11 Screen 0 topology as JSON
+dscale --status --json
+
+# Apply per-output scales with interactive 15s terminal rollback protection
+dscale --set HDMI-1 90 --set eDP-1 115
+
+# Apply a saved profile non-interactively in verified scripts
+dscale --profile "Workstation" --confirm
+
+# Immediately restore all outputs to native 100%
+dscale --reset
+
+# Export privacy-sanitized JSON report for technical support
+dscale --diagnose
+```
+
+## Interactive Terminal Safety
+
+When `--set` or `--profile` runs in an interactive terminal (`isatty`) without `--confirm`, `dscale` spawns `dscale-watchdog` and waits up to 15 seconds for `Enter` before committing.

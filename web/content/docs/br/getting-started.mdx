@@ -1,0 +1,47 @@
+---
+title: Instalação Segura & Deepin Solid
+description: Instale, verifique o checksum SHA-256 e atualize o DScale no Deepin 25 mantendo o Deepin Solid ativo.
+module: Início Rápido
+order: 2
+keywords: install.sh apt deb sha256 deepin solid crimson instalacao
+---
+
+# Instalação Segura & Deepin Solid
+
+O DScale é distribuído como pacote Debian nativo (`amd64`) para o **Deepin 25 (`crimson`)** e conta com um script instalador auditável em POSIX `sh`.
+
+## Opção 1 — Instalação Auditável via Terminal
+
+Você pode inspecionar o script antes de executá-lo ou instalar diretamente:
+
+```bash
+curl -fsSLo dscale-install.sh https://dscale.fabitz.com.br/install.sh
+less dscale-install.sh
+sh dscale-install.sh
+```
+
+Ou em comando único:
+
+```bash
+curl -fsSL https://dscale.fabitz.com.br/install.sh | sh
+```
+
+## Opção 2 — Instalação Manual do Pacote `.deb`
+
+Baixe `dscale_0.1.0-1_amd64.deb` da página oficial de Releases no GitHub e instale com o APT do sistema:
+
+```bash
+sudo apt install ./dscale_0.1.0-1_amd64.deb
+```
+
+## Compatibilidade com Deepin Solid
+
+Não é necessário executar `deepin-immutable-ctl disable`. Os hooks do APT do Deepin 25 gerenciam automaticamente a camada `/usr` durante `sudo apt install` mantendo a proteção imutável ativa.
+
+## Remoção Limpa
+
+Para remover o pacote preservando seus perfis em `~/.config/dscale/`:
+
+```bash
+sudo apt remove dscale
+```

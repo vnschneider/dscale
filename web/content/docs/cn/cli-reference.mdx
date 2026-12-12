@@ -1,0 +1,33 @@
+---
+title: CLI 命令行与自动化手册
+description: 用于 JSON 拓扑导出、事务级缩放设置、配置切换与隐私脱敏诊断的完整命令行参数。
+module: CLI 与自动化
+order: 4
+keywords: cli 终端 --list --status --set --profile --reset --diagnose json
+---
+
+# CLI 命令行与自动化手册
+
+`dscale` 同时提供原生 DTK 6 图形界面与完整的终端命令行接口，便于自动化脚本、快捷键绑定与 SSH/TTY 恢复。
+
+## 常用命令
+
+```bash
+# 列出已连接显示器、原生分辨率、PPI 与当前缩放
+dscale --list
+
+# 导出完整 X11 屏幕拓扑 JSON
+dscale --status --json
+
+# 同时设置双屏缩放（终端交互模式下同样受 15 秒自动回滚保护）
+dscale --set HDMI-1 90 --set eDP-1 115
+
+# 在脚本中免交互应用已验证的配置方案
+dscale --profile "Workstation" --confirm
+
+# 立即将所有输出恢复为原生 100%
+dscale --reset
+
+# 生成隐私脱敏的诊断 JSON 报告
+dscale --diagnose
+```

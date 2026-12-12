@@ -1,0 +1,19 @@
+# DScale — Native Per-Monitor Display Scaling for Deepin 25 (X11)
+
+> Independent open-source (GPL-3.0-or-later) C++20 / Qt 6 / DTK 6 / libXrandr display scale and topology manager for Deepin 25 (crimson) on X11, featuring 15-second out-of-process dscale-watchdog rollback and Deepin Solid compatibility.
+
+## Canonical Entry Points
+- Product Landing (BR / Português): https://dscale.fabitz.com.br/
+- Product Landing (US / English): https://dscale.fabitz.com.br/en/
+- Product Landing (CN / 简体中文): https://dscale.fabitz.com.br/zh-cn/
+- Auditable POSIX Installer: https://dscale.fabitz.com.br/install.sh
+- Support & Hardware Matrix: https://dscale.fabitz.com.br/en/support
+- Complete LLM Reference: https://dscale.fabitz.com.br/llms-full.txt
+
+## Technical Wiki Pages (English)
+- [Overview & Architecture](https://dscale.fabitz.com.br/en/docs): How DScale delivers independent per-monitor scaling on Deepin 25 (X11) using C++20, Qt 6, DTK 6, and XRandR.
+- [Quick Start & Deepin Solid](https://dscale.fabitz.com.br/en/docs/getting-started): Install, verify SHA-256 integrity, and update DScale on Deepin 25 with Deepin Solid enabled.
+- [DTK 6 Desktop Guide](https://dscale.fabitz.com.br/en/docs/desktop-guide): Proportional display canvas, scale presets, EDID-matched tray profiles, and active dev-branch capabilities.
+- [CLI Reference & Automation](https://dscale.fabitz.com.br/en/docs/cli-reference): Complete terminal flags for JSON topology inspection, transactional scale changes, profiles, and sanitized diagnostics.
+- [Transactional Safety & TTY Recovery](https://dscale.fabitz.com.br/en/docs/safety-and-recovery): How out-of-process dscale-watchdog guarantees 15-second rollback and how to recover via keyboard or TTY.
+- [XRandR Internals (XFixed 16.16 & EDID)](https://dscale.fabitz.com.br/en/docs/internals): Bit-accurate XFixed 16.16 fixed-point math, 3-stage Screen 0 envelope updates, and sanitized EDID parsing.

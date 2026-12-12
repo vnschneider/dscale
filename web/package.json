@@ -1,0 +1,45 @@
+{
+  "name": "dscale-web",
+  "version": "0.2.0",
+  "description": "DScale web platform — Landing, Trilingual Wiki Docs & Community Support Hub",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "node scripts/build-content-index.mjs",
+    "build:client": "vite build --outDir dist/client",
+    "build:ssr": "vite build --ssr src/entry-server.jsx --outDir dist/ssr",
+    "prerender": "node scripts/prerender.mjs",
+    "build": "npm run build:client && npm run build:ssr && npm run prerender",
+    "start": "node server/index.js",
+    "preview": "PORT=4173 node server/index.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@hono/node-server": "^2.1.11",
+    "@primer/octicons-react": "^19.43.1",
+    "@tanstack/react-query": "^5.90.0",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/store": "^0.11.3",
+    "hono": "^5.0.1",
+    "lucide-react": "^1.90.0",
+    "motion": "^15.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@mdx-js/rollup": "^3.1.1",
+    "@shikijs/rehype": "^4.6.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "rehype-slug": "^6.0.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx-frontmatter": "^5.2.0",
+    "shiki": "^4.6.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2",
+    "yaml": "^2.9.1"
+  }
+}

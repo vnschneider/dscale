@@ -1,0 +1,27 @@
+---
+title: Transactional Safety & TTY Recovery
+description: How out-of-process dscale-watchdog guarantees 15-second rollback and how to recover via keyboard or TTY.
+module: Safety & Recovery
+order: 5
+keywords: dscale-watchdog rollback 15s tty ssh xrandr black screen recovery
+---
+
+# Transactional Safety & TTY Recovery
+
+Display transformations on X11 must never strand a user on an unreadable screen. DScale enforces a two-process transactional contract.
+
+## How `dscale-watchdog` Protects Your Session
+
+1. Before mutating Xorg state, DScale writes an atomic backup to `$XDG_RUNTIME_DIR/dscale/rollback-snapshot.json`.
+2. The main process spawns `/usr/lib/dscale/dscale-watchdog` **out-of-process** with a unique transaction token.
+3. The watchdog counts **15 seconds** on `std::chrono::steady_clock` (immune to wall-clock jumps).
+4. Unless `CONFIRM <token>` arrives in time — even if the GUI crashes or receives `SIGKILL` — the watchdog connects directly to `libXrandr` and restores the previous 3-stage layout.
+
+## Instant Keyboard & TTY Recovery
+
+- **During the 15s countdown:** press `Esc` to revert immediately, or simply wait 15 seconds.
+- **Anytime from a terminal or Linux TTY (`Ctrl+Alt+F2`):**
+
+```bash
+DISPLAY=:0 dscale --reset
+```

@@ -1,0 +1,202 @@
+# DScale — Complete Technical Documentation (LLM Reference)
+
+Generated automatically from the DScale Wiki MDX tree (https://dscale.fabitz.com.br).
+Repository: https://github.com/vnschneider/dscale
+License: GPL-3.0-or-later
+
+---
+Source: https://dscale.fabitz.com.br/en/docs
+Module: Getting Started
+
+# Overview & Architecture
+
+# Overview & Architecture
+
+**DScale** is a native display scale and topology manager for **Deepin 25 (`crimson`) on X11**, built with **C++20, Qt 6.8, DTK 6, and `libXrandr`**.
+
+> **X11 Technical Transparency:** Xorg applies per-output framebuffer transformation matrices (`XFixed 16.16`) while preserving each panel's native physical resolution and refresh rate (`Hz`). This is not native independent per-monitor Wayland DPI; Wayland and Treeland sessions are safely detected and blocked.
+
+## Why DScale Exists
+
+Pairing a high-density laptop panel (**`1920×1200` 16" · `142 PPI`**) with an external desktop monitor (**`1600×900` 20" · `94 PPI`**) under X11's single global DPI forces an uncomfortable compromise:
+
+| Configuration | External Monitor (`94 PPI`) | Laptop Panel (`142 PPI`) |
+| --- | --- | --- |
+| Global `100%` | Sharp and spacious | Tiny text and UI controls |
+| Global `125%` | Oversized windows, cramped workspace | Comfortable |
+| **DScale (`90%` + `115%`)** | **`1778×1000` roomy logical area** | **`1670×1044` balanced readability** |
+
+## Engineering Pillars
+
+- **Zero Background Polling:** event-driven X11 file descriptor monitoring via `QSocketNotifier` (`RRScreenChangeNotify` / `RROutputChangeNotify`) plus `PrepareForSleep` D-Bus resume handling (`0.00%` idle CPU).
+- **Out-of-Process Transactional Safety:** `/usr/lib/dscale/dscale-watchdog` restores the prior XRandR snapshot after **15 seconds** on a monotonic clock if unconfirmed or if the GUI freezes.
+- **Deepin Solid Compatible:** installs cleanly into `/usr/bin/dscale` through Deepin's official APT adapter with `Immutable mode: true` untouched.
+
+
+---
+Source: https://dscale.fabitz.com.br/en/docs/getting-started
+Module: Getting Started
+
+# Quick Start & Deepin Solid
+
+# Quick Start & Deepin Solid
+
+DScale ships as a native Debian package (`amd64`) for **Deepin 25 (`crimson`)** alongside an auditable POSIX `sh` installer.
+
+## Option 1 — Auditable Terminal Install
+
+Inspect the script before running it:
+
+```bash
+curl -fsSLo dscale-install.sh https://dscale.fabitz.com.br/install.sh
+less dscale-install.sh
+sh dscale-install.sh
+```
+
+Or run in a single pipeline:
+
+```bash
+curl -fsSL https://dscale.fabitz.com.br/install.sh | sh
+```
+
+## Option 2 — Direct `.deb` Package via APT
+
+Download `dscale_0.1.0-1_amd64.deb` from GitHub Releases and install with Deepin's system APT:
+
+```bash
+sudo apt install ./dscale_0.1.0-1_amd64.deb
+```
+
+## Deepin Solid Compatibility
+
+Never run `deepin-immutable-ctl disable`. Deepin 25's official APT hooks unlock and re-seal `/usr` automatically during package installation while keeping Solid active.
+
+
+---
+Source: https://dscale.fabitz.com.br/en/docs/desktop-guide
+Module: Desktop Guide
+
+# DTK 6 Desktop Guide
+
+# DTK 6 Desktop Guide
+
+Launching **DScale** from the Deepin launcher or the `StatusNotifierItem` system tray opens a native DTK 6 window reflecting your live X11 (`Screen 0`) topology.
+
+## Per-Output Calibration Workflow
+
+1. **Select an output** on the proportional top canvas (`HDMI-1` or `eDP-1 ★`).
+2. **Pick a target scale** from `80%` to `200%` via quick preset pills or the continuous slider.
+3. **Inspect the live math readout**: RandR transform factor (`100 / scale`) and resulting logical workspace size.
+4. Click **Apply** and verify legibility within the **15-second** confirmation dialog (`Keep changes` or `Revert now`).
+
+## EDID-Matched Profiles & System Tray
+
+- Store named multi-monitor setups (*Workstation*, *Presentation*, *Laptop Only*).
+- Profiles match connected displays by connector and sanitized EDID signature (`vendor + model + physical mm`).
+- Automatic hotplug restoration and XDG login autostart (`~/.config/autostart/dscale.desktop`) are strictly **opt-in**.
+
+## Active Expansion (`dev` branch)
+
+Ongoing development in `dev` adds integrated DTK 6 controls for:
+- **2D Spatial Display Arrangement** via drag-and-drop magnetic edge snapping and keyboard arrows;
+- **Physical Resolution & Refresh Rate (`Hz`)** selection inside the same watchdog-protected transaction;
+- **External Monitor Hardware Brightness (`DDC/CI VCP 0x10`)** asynchronously off the UI thread.
+
+
+---
+Source: https://dscale.fabitz.com.br/en/docs/cli-reference
+Module: CLI & Automation
+
+# CLI Reference & Automation
+
+# CLI Reference & Automation
+
+The `dscale` binary functions both as a native DTK 6 desktop app and a full command-line utility for scripting, shortcuts, and SSH/TTY recovery.
+
+## Core Commands
+
+```bash
+# List connected outputs, native modes, PPI, and active scale
+dscale --list
+
+# Export full X11 Screen 0 topology as JSON
+dscale --status --json
+
+# Apply per-output scales with interactive 15s terminal rollback protection
+dscale --set HDMI-1 90 --set eDP-1 115
+
+# Apply a saved profile non-interactively in verified scripts
+dscale --profile "Workstation" --confirm
+
+# Immediately restore all outputs to native 100%
+dscale --reset
+
+# Export privacy-sanitized JSON report for technical support
+dscale --diagnose
+```
+
+## Interactive Terminal Safety
+
+When `--set` or `--profile` runs in an interactive terminal (`isatty`) without `--confirm`, `dscale` spawns `dscale-watchdog` and waits up to 15 seconds for `Enter` before committing.
+
+
+---
+Source: https://dscale.fabitz.com.br/en/docs/safety-and-recovery
+Module: Safety & Recovery
+
+# Transactional Safety & TTY Recovery
+
+# Transactional Safety & TTY Recovery
+
+Display transformations on X11 must never strand a user on an unreadable screen. DScale enforces a two-process transactional contract.
+
+## How `dscale-watchdog` Protects Your Session
+
+1. Before mutating Xorg state, DScale writes an atomic backup to `$XDG_RUNTIME_DIR/dscale/rollback-snapshot.json`.
+2. The main process spawns `/usr/lib/dscale/dscale-watchdog` **out-of-process** with a unique transaction token.
+3. The watchdog counts **15 seconds** on `std::chrono::steady_clock` (immune to wall-clock jumps).
+4. Unless `CONFIRM <token>` arrives in time — even if the GUI crashes or receives `SIGKILL` — the watchdog connects directly to `libXrandr` and restores the previous 3-stage layout.
+
+## Instant Keyboard & TTY Recovery
+
+- **During the 15s countdown:** press `Esc` to revert immediately, or simply wait 15 seconds.
+- **Anytime from a terminal or Linux TTY (`Ctrl+Alt+F2`):**
+
+```bash
+DISPLAY=:0 dscale --reset
+```
+
+
+---
+Source: https://dscale.fabitz.com.br/en/docs/internals
+Module: Internals
+
+# XRandR Internals (XFixed 16.16 & EDID)
+
+# XRandR Internals (`XFixed 16.16` & EDID)
+
+To prevent 1-pixel dead bars, blurry integer modes, or Xorg `BadMatch` errors, DScale's `ScaleMath` replicates `xrandr` and `XRender` fixed-point arithmetic bit for bit.
+
+## `XFixed 16.16` Fixed-Point Conversion
+
+For a UI percentage `P` between `80` and `200`, the inverse diagonal CRTC factor is `f = 100.0 / P`. Matching `<X11/extensions/Xrender.h>` `XDoubleToFixed(f)`:
+
+```cpp
+int32_t fixed = static_cast<int32_t>(factor * 65536.0);
+double effectiveFactor = static_cast<double>(fixed) / 65536.0;
+int logicalWidth = static_cast<int>(std::ceil(nativeWidth * effectiveFactor));
+int logicalHeight = static_cast<int>(std::ceil(nativeHeight * effectiveFactor));
+```
+
+| UI Scale | Ideal Factor | `XFixed` (`int32`) | Effective Factor | `1600×900` → Logical | `1920×1200` → Logical |
+| --- | --- | --- | --- | --- | --- |
+| `90%` | `1.111111` | `72817` | `1.111099` | `1778 × 1000` | `2134 × 1334` |
+| `100%` | `1.000000` | `65536` | `1.000000` | `1600 × 900` | `1920 × 1200` |
+| `115%` | `0.869565` | `56987` | `0.869553` | `1392 × 783` | `1670 × 1044` |
+
+## 3-Stage Screen Envelope Transaction
+
+1. Expand `XRRSetScreenSize` to the bounding envelope of old and target geometries;
+2. Apply `XRRSetCrtcTransform` (`bilinear` when scaled, `identity` at `100%`) and `XRRSetCrtcConfig`;
+3. Shrink `XRRSetScreenSize` to the exact final logical bounding box.
+

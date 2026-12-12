@@ -1,0 +1,12 @@
+node_modules
+dist
+.data
+public/docs-raw
+public/search-index.json
+.agent
+.agents
+.claude
+.gemini
+.github
+pnpm-lock.yaml
+pnpm-workspace.yaml

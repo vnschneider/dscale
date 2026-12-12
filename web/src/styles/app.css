@@ -1,0 +1,424 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #020306;
+  --bg-surface-1: #0b0c0f;
+  --bg-surface-2: #13151a;
+  --bg-elevated: #181a20;
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --ink-primary: #f4f4f6;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+  --cta-bg: #f4f4f6;
+  --cta-bg-hover: #ffffff;
+  --cta-ink: #09090b;
+  --accent-text: #79b8ff;
+  --accent-soft: rgba(121, 184, 255, 0.11);
+  --signal-watchdog: #f59e0b;
+  --signal-verified: #34d399;
+  --masthead-bg: rgba(2, 3, 6, 0.78);
+  --backdrop-overlay: rgba(0, 0, 0, 0.76);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #fafafa;
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #f1f2f4;
+  --bg-elevated: #ffffff;
+  --border-subtle: rgba(0, 0, 0, 0.075);
+  --border-strong: rgba(0, 0, 0, 0.15);
+  --ink-primary: #111113;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --cta-bg: #111113;
+  --cta-bg-hover: #27272a;
+  --cta-ink: #ffffff;
+  --accent-text: #0066cc;
+  --accent-soft: rgba(0, 102, 204, 0.08);
+  --signal-watchdog: #b45309;
+  --signal-verified: #059669;
+  --masthead-bg: rgba(250, 250, 250, 0.84);
+  --backdrop-overlay: rgba(17, 17, 19, 0.44);
+}
+
+:root {
+  --font-sans: "Geist Variable", "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --text-display: clamp(2.45rem, 4.6vw, 4.25rem);
+  --text-h2: clamp(1.75rem, 2.85vw, 2.55rem);
+  --text-lead: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  --text-body: 1.03125rem;
+  --text-meta: 0.875rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+  line-height: 1.62;
+  overflow-x: clip;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 1rem;
+}
+
+.container-shell {
+  width: min(1200px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .container-shell {
+    width: calc(100% - 2rem);
+  }
+}
+
+.type-display {
+  font-size: var(--text-display);
+  line-height: 1.04;
+  letter-spacing: -0.034em;
+  font-weight: 600;
+}
+
+.type-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.12;
+  letter-spacing: -0.026em;
+  font-weight: 600;
+}
+
+.type-lead {
+  font-size: var(--text-lead);
+  line-height: 1.56;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.64;
+}
+
+.type-meta {
+  font-size: var(--text-meta);
+  line-height: 1.45;
+}
+
+/* Tactile Pill Buttons (Linear / Raycast specification) */
+.btn-primary-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.65rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  background-color: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-fluid), transform 150ms var(--ease-fluid);
+}
+
+.btn-primary-pill:hover {
+  background-color: var(--cta-bg-hover);
+}
+
+.btn-primary-pill:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.65rem;
+  padding-inline: 1.15rem;
+  border-radius: 9999px;
+  background-color: var(--bg-surface-2);
+  color: var(--ink-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-fluid), border-color 150ms var(--ease-fluid), transform 150ms var(--ease-fluid);
+}
+
+.btn-ghost-pill:hover {
+  border-color: var(--border-strong);
+}
+
+.btn-ghost-pill:active {
+  transform: scale(0.98);
+}
+
+/* Studio Photography Seamless Blending & Gallery Stage */
+.studio-hero-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 92%, transparent 100%),
+    linear-gradient(180deg, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 92%, transparent 100%),
+    linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (max-width: 1023px) {
+  .studio-hero-mask {
+    -webkit-mask-image: radial-gradient(ellipse 92% 88% at 55% 48%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 88% at 55% 48%, #000 62%, transparent 100%);
+  }
+}
+
+.studio-photo-stage {
+  position: relative;
+  background-color: #020306;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+[data-theme="light"] .studio-photo-stage {
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.22);
+}
+
+.studio-photo-vignette {
+  -webkit-mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 66%, transparent 100%);
+}
+
+/* Double-Bezel (Doppelrand) Machined Window Enclosure */
+.double-bezel {
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px var(--border-subtle);
+}
+
+[data-theme="light"] .double-bezel {
+  background: rgba(0, 0, 0, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 48px -18px rgba(0, 0, 0, 0.12);
+}
+
+.double-bezel-inner {
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--bg-surface-1);
+}
+
+/* Subtle Hardware Settle Motion (Instant LCP visibility, zero opacity-0 flash) */
+@keyframes riseIn {
+  from {
+    opacity: 0.92;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise-1 {
+  animation: riseIn 320ms var(--ease-fluid) both;
+}
+
+.animate-rise-2 {
+  animation: riseIn 360ms var(--ease-fluid) 40ms both;
+}
+
+.animate-rise-3 {
+  animation: riseIn 400ms var(--ease-fluid) 80ms both;
+}
+
+/* Shiki Dual Theme Handling */
+[data-theme="dark"] .shiki,
+[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--bg-surface-1) !important;
+}
+
+[data-theme="light"] .shiki,
+[data-theme="light"] .shiki span {
+  color: var(--shiki-light) !important;
+  background-color: var(--bg-surface-2) !important;
+}
+
+/* Open Mintlify/Linear-Style Wiki Prose */
+.wiki-prose {
+  max-width: 68ch;
+  color: var(--ink-primary);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.wiki-prose h1 {
+  font-size: clamp(1.9rem, 3vw, 2.45rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.wiki-prose h2 {
+  font-size: 1.42rem;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin: 2.5rem 0 0.8rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: 5rem;
+}
+
+.wiki-prose h3 {
+  font-size: 1.12rem;
+  line-height: 1.35;
+  font-weight: 500;
+  margin: 1.75rem 0 0.55rem;
+  scroll-margin-top: 5rem;
+}
+
+.wiki-prose p {
+  margin: 0 0 1.1rem;
+  color: var(--ink-secondary);
+}
+
+.wiki-prose strong {
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.wiki-prose ul,
+.wiki-prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.3rem;
+  color: var(--ink-secondary);
+}
+
+.wiki-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.wiki-prose a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wiki-prose :not(pre) > code {
+  padding: 0.14rem 0.38rem;
+  border-radius: 5px;
+  background: var(--bg-surface-2);
+  color: var(--ink-primary);
+  font-size: 0.875em;
+}
+
+.wiki-prose pre {
+  margin: 1.2rem 0 1.5rem;
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.wiki-prose blockquote {
+  margin: 1.35rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 2px solid var(--border-strong);
+  background: var(--bg-surface-1);
+  border-radius: 0 8px 8px 0;
+  color: var(--ink-secondary);
+}
+
+.wiki-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.3rem 0 1.7rem;
+  font-size: 0.875rem;
+}
+
+.wiki-prose th,
+.wiki-prose td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wiki-prose th {
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

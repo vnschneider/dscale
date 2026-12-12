@@ -1,0 +1,34 @@
+---
+title: XRandR Internals (XFixed 16.16 & EDID)
+description: Bit-accurate XFixed 16.16 fixed-point math, 3-stage Screen 0 envelope updates, and sanitized EDID parsing.
+module: Internals
+order: 6
+keywords: xfixed 16.16 xdoubletofixed transform matrix crtc screen0 edid 0xfc 0xfe
+---
+
+# XRandR Internals (`XFixed 16.16` & EDID)
+
+To prevent 1-pixel dead bars, blurry integer modes, or Xorg `BadMatch` errors, DScale's `ScaleMath` replicates `xrandr` and `XRender` fixed-point arithmetic bit for bit.
+
+## `XFixed 16.16` Fixed-Point Conversion
+
+For a UI percentage `P` between `80` and `200`, the inverse diagonal CRTC factor is `f = 100.0 / P`. Matching `<X11/extensions/Xrender.h>` `XDoubleToFixed(f)`:
+
+```cpp
+int32_t fixed = static_cast<int32_t>(factor * 65536.0);
+double effectiveFactor = static_cast<double>(fixed) / 65536.0;
+int logicalWidth = static_cast<int>(std::ceil(nativeWidth * effectiveFactor));
+int logicalHeight = static_cast<int>(std::ceil(nativeHeight * effectiveFactor));
+```
+
+| UI Scale | Ideal Factor | `XFixed` (`int32`) | Effective Factor | `1600×900` → Logical | `1920×1200` → Logical |
+| --- | --- | --- | --- | --- | --- |
+| `90%` | `1.111111` | `72817` | `1.111099` | `1778 × 1000` | `2134 × 1334` |
+| `100%` | `1.000000` | `65536` | `1.000000` | `1600 × 900` | `1920 × 1200` |
+| `115%` | `0.869565` | `56987` | `0.869553` | `1392 × 783` | `1670 × 1044` |
+
+## 3-Stage Screen Envelope Transaction
+
+1. Expand `XRRSetScreenSize` to the bounding envelope of old and target geometries;
+2. Apply `XRRSetCrtcTransform` (`bilinear` when scaled, `identity` at `100%`) and `XRRSetCrtcConfig`;
+3. Shrink `XRRSetScreenSize` to the exact final logical bounding box.
