@@ -27,6 +27,8 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <cmath>
+#include <tuple>
 
 static void ensureMainQrcInitialized() {
     Q_INIT_RESOURCE(dscale);
@@ -226,7 +228,8 @@ void MainWindow::buildUi() {
     headerLeft->addWidget(lblPageTitle);
 
     auto *lblSubtitle = new DLabel(
-        tr("Personalize a escala de cada tela preservando a resolução nativa."), central);
+        tr("Ajuste a escala, a resolução e a frequência de cada monitor."), central);
+    lblSubtitle->setWordWrap(true);
     lblSubtitle->setForegroundRole(DPalette::TextTips);
     DFontSizeManager::instance()->bind(lblSubtitle, DFontSizeManager::T8);
     headerLeft->addWidget(lblSubtitle);
@@ -310,6 +313,7 @@ void MainWindow::buildUi() {
     monitorTitleLabel_ = new DLabel(controlCard);
     DFontSizeManager::instance()->bind(monitorTitleLabel_, DFontSizeManager::T5, QFont::DemiBold);
     monitorSpecsLabel_ = new DLabel(controlCard);
+    monitorSpecsLabel_->setWordWrap(true);
     monitorSpecsLabel_->setForegroundRole(DPalette::TextTips);
     DFontSizeManager::instance()->bind(monitorSpecsLabel_, DFontSizeManager::T8);
     monInfoCol->addWidget(monitorTitleLabel_);
@@ -317,28 +321,48 @@ void MainWindow::buildUi() {
     monInfoRow->addLayout(monInfoCol, 1);
     ctrlLayout->addLayout(monInfoRow);
 
-    auto *modeRow = new QHBoxLayout();
-    auto *modeLabel = new DLabel(tr("Modo de vídeo (resolução e Hz):"), controlCard);
-    modeCombo_ = new QComboBox(controlCard);
-    modeCombo_->setObjectName(QStringLiteral("videoModeCombo"));
-    modeLabel->setBuddy(modeCombo_);
-    modeCombo_->setAccessibleName(modeLabel->text());
-    modeRow->addWidget(modeLabel);
-    modeRow->addWidget(modeCombo_);
-    modeRow->addStretch();
-    ctrlLayout->addLayout(modeRow);
+    auto *modeGrid = new QGridLayout();
+    const auto addModeField = [controlCard, modeGrid](int column, const QString &title, const QString &name) {
+        auto *label = new DLabel(title, controlCard);
+        auto *combo = new QComboBox(controlCard);
+        combo->setObjectName(name);
+        combo->setAccessibleName(title);
+        label->setBuddy(combo);
+        modeGrid->addWidget(label, 0, column);
+        modeGrid->addWidget(combo, 1, column);
+        modeGrid->setColumnStretch(column, 1);
+        return combo;
+    };
+    resolutionCombo_ = addModeField(0, tr("Resolução"), QStringLiteral("resolutionCombo"));
+    refreshRateCombo_ = addModeField(1, tr("Frequência de atualização"), QStringLiteral("refreshRateCombo"));
+    const QString rateHint = tr("Mostra as frequências disponíveis para a resolução escolhida.");
+    refreshRateCombo_->setToolTip(rateHint);
+    refreshRateCombo_->setAccessibleDescription(rateHint);
+    ctrlLayout->addLayout(modeGrid);
     brightness_ = new DdcBrightnessWidget(controlCard);
     ctrlLayout->addWidget(brightness_);
-    connect(modeCombo_, &QComboBox::currentIndexChanged, this, [this](int index) {
-        if (updatingControls_ || index < 0) return;
+    connect(resolutionCombo_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (updatingControls_ || index < 0 || !resolutionCombo_->isEnabled()) return;
         const auto *out = observedSnapshot_.findOutputByName(selectedOutputName_);
-        if (!out || !modeCombo_->isEnabled()) return;
-        const auto modeId = modeCombo_->itemData(index).toULongLong();
-        pendingLayout_.topologySignature = observedSnapshot_.topologySignature();
-        if (modeId == out->currentModeId) pendingLayout_.modes.remove(out->name);
-        else pendingLayout_.modes.insert(out->name, modeId);
-        pendingProfileId_.clear();
-        syncUiFromState();
+        if (!out) return;
+        const QSize resolution = resolutionCombo_->itemData(index).toSize();
+        const auto *previous = out->findMode(pendingLayout_.modes.value(out->name, out->currentModeId));
+        const double wantedHz = previous ? previous->refreshHz : out->refreshHz;
+        const auto rank = [wantedHz, out](const ModeInfo &mode) {
+            return std::tuple(std::abs(mode.refreshHz - wantedHz), mode.id != out->currentModeId, !mode.preferred);
+        };
+        const ModeInfo *best = nullptr;
+        for (const auto &mode : out->modes) {
+            if (QSize(mode.width, mode.height) == resolution && (!best || rank(mode) < rank(*best))) {
+                best = &mode;
+            }
+        }
+        if (best) proposeVideoMode(best->id);
+    });
+    connect(refreshRateCombo_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (!updatingControls_ && index >= 0 && refreshRateCombo_->isEnabled()) {
+            proposeVideoMode(refreshRateCombo_->itemData(index).toULongLong());
+        }
     });
 
     monitorAlertLabel_ = new DLabel(controlCard);
@@ -488,6 +512,13 @@ void MainWindow::buildUi() {
     rootLayout->addWidget(profileCard);
 
     // 5. Bottom Action Bar
+    pendingSummaryLabel_ = new DLabel(central);
+    pendingSummaryLabel_->setObjectName(QStringLiteral("pendingDisplaySummary"));
+    pendingSummaryLabel_->setWordWrap(true);
+    pendingSummaryLabel_->setTextFormat(Qt::PlainText);
+    pendingSummaryLabel_->hide();
+    rootLayout->addWidget(pendingSummaryLabel_);
+
     auto *footerRow = new QHBoxLayout();
     footerRow->setSpacing(10);
 
@@ -546,6 +577,32 @@ void MainWindow::populateProfilesCombo() {
     }
 }
 
+QString MainWindow::summarizeDisplayChange(const OutputState &current, const CrtcOperation &proposed) const {
+    QStringList changes;
+    if (current.currentModeId != proposed.modeId) {
+        if (const auto *mode = current.findMode(proposed.modeId)) {
+            const auto formatMode = [this](int width, int height, double rate) {
+                return QStringLiteral("%1 × %2 · %3 Hz")
+                    .arg(width).arg(height).arg(locale().toString(rate, 'f', 2));
+            };
+            changes << tr("Modo: %1 → %2").arg(
+                formatMode(current.physicalSize.width(), current.physicalSize.height(), current.refreshHz),
+                formatMode(mode->width, mode->height, mode->refreshHz));
+        }
+    }
+    if (pendingScales_.contains(current.name)) {
+        const QString currentScale = current.scaleInfo.kind == ScaleKind::CustomMatrix
+            ? tr("Personalizada") : QStringLiteral("%1%").arg(current.scaleInfo.scalePercent);
+        changes << tr("Escala: %1 → %2%").arg(currentScale).arg(proposed.targetScalePercent);
+    }
+    const QPoint before = current.logicalRect.topLeft();
+    const QPoint after = proposed.targetLogicalRect.topLeft();
+    if (before != after) {
+        changes << tr("Posição: (%1, %2) → (%3, %4)").arg(before.x()).arg(before.y()).arg(after.x()).arg(after.y());
+    }
+    return changes.isEmpty() ? QString() : tr("%1: %2").arg(current.name, changes.join(QStringLiteral(" · ")));
+}
+
 void MainWindow::syncUiFromState() {
     sessionBadgeLabel_->setText(
         tr("Sessão: %1 · Framebuffer: %2 × %3 · Escala global Deepin: %4%")
@@ -601,12 +658,15 @@ void MainWindow::syncUiFromState() {
         ? canvasWidget_->accessibleDescription()
         : tr("Prévia da disposição. Use Aplicar para testar ou Cancelar para descartar."));
     bool validPreview = true;
+    QStringList pendingSummary;
     if (canModify && hasPendingChanges() && !rollbackManager_->isTransactionActive()) {
         const auto planned = LayoutManager::buildScalePlan(observedSnapshot_, pendingScales_, true, pendingLayout_);
         if (planned.status.ok()) {
             for (const auto &op : planned.plan.crtcOps) {
                 for (auto &output : preview.outputs) {
                     if (!op.outputNames.contains(output.name)) continue;
+                    const QString change = summarizeDisplayChange(output, op);
+                    if (!change.isEmpty()) pendingSummary.append(change);
                     output.logicalRect = op.targetLogicalRect;
                     if (const auto *mode = output.findMode(op.modeId)) {
                         output.physicalSize = {mode->width, mode->height};
@@ -627,6 +687,9 @@ void MainWindow::syncUiFromState() {
     updatingControls_ = false;
 
     const bool pending = hasPendingChanges();
+    pendingSummaryLabel_->setVisible(!pendingSummary.isEmpty());
+    pendingSummaryLabel_->setText(pendingSummary.isEmpty()
+        ? QString() : tr("Atual → proposto") + QLatin1Char('\n') + pendingSummary.join(QLatin1Char('\n')));
     btnDiscard_->setEnabled(pending);
     btnApply_->setEnabled(canModify && validPreview && pending && !rollbackManager_->isTransactionActive());
     btnReset100_->setEnabled(canModify && !observedSnapshot_.activeOutputs().empty() &&
@@ -634,6 +697,16 @@ void MainWindow::syncUiFromState() {
 
     trayManager_->updateState(
         observedSnapshot_, profileManager_->profiles(), configManager_->settings());
+}
+
+void MainWindow::proposeVideoMode(uint64_t modeId) {
+    const auto *out = observedSnapshot_.findOutputByName(selectedOutputName_);
+    if (!out || !out->findMode(modeId)) return;
+    pendingLayout_.topologySignature = observedSnapshot_.topologySignature();
+    if (modeId == out->currentModeId) pendingLayout_.modes.remove(out->name);
+    else pendingLayout_.modes.insert(out->name, modeId);
+    pendingProfileId_.clear();
+    syncUiFromState();
 }
 
 void MainWindow::syncSelectedMonitorControls() {
@@ -644,8 +717,10 @@ void MainWindow::syncSelectedMonitorControls() {
     const bool canModifySession = backend_->canModifyDisplay(&denyReason);
     brightness_->selectOutput(backend_->backendName() == QStringLiteral("XRandR") ? sel : nullptr,
                               canModifySession && !rollbackManager_->isTransactionActive());
-    modeCombo_->clear();
-    modeCombo_->setEnabled(false);
+    resolutionCombo_->clear();
+    refreshRateCombo_->clear();
+    resolutionCombo_->setEnabled(false);
+    refreshRateCombo_->setEnabled(false);
 
     if (!sel) {
         monitorTitleLabel_->setText(tr("Nenhum monitor selecionado"));
@@ -671,10 +746,10 @@ void MainWindow::syncSelectedMonitorControls() {
 
     if (sel->active) {
         monitorSpecsLabel_->setText(
-            tr("Resolução física: %1 × %2 @ %3 Hz · %4 × %5 mm (%6 PPI) · Rotação: %7")
+            tr("Modo atual: %1 × %2 a %3 Hz · %4 × %5 mm (%6 PPI) · Rotação: %7")
                 .arg(sel->physicalSize.width())
                 .arg(sel->physicalSize.height())
-                .arg(sel->refreshHz, 0, 'f', 2)
+                .arg(locale().toString(sel->refreshHz, 'f', 2))
                 .arg(sel->mmWidth)
                 .arg(sel->mmHeight)
                 .arg(sel->physicalPpi, 0, 'f', 0)
@@ -708,17 +783,36 @@ void MainWindow::syncSelectedMonitorControls() {
     monitorAlertLabel_->setText(alerts.join(QLatin1Char('\n')));
 
     const bool editable = canModifySession && sel->active && !sel->isMirrored && !sel->sharesCrtc;
-    const auto selectedMode = pendingLayout_.modes.value(sel->name, sel->currentModeId);
-    int selectedIndex = -1;
+    const auto *observedMode = sel->findMode(sel->currentModeId);
+    const auto *selectedMode = sel->findMode(pendingLayout_.modes.value(sel->name, sel->currentModeId));
+    if (!selectedMode) selectedMode = observedMode;
+    const QSize selectedResolution = selectedMode ? QSize(selectedMode->width, selectedMode->height) : QSize();
     for (const auto &mode : sel->modes) {
-        modeCombo_->addItem(QStringLiteral("%1 × %2 · %3 Hz")
-                                .arg(mode.width).arg(mode.height).arg(mode.refreshHz, 0, 'f', 2),
-                            QVariant::fromValue<qulonglong>(mode.id));
-        if (mode.id == selectedMode) selectedIndex = modeCombo_->count() - 1;
+        const QSize resolution(mode.width, mode.height);
+        const QString sizeText = QStringLiteral("%1 × %2").arg(mode.width).arg(mode.height);
+        const int existingResolution = resolutionCombo_->findData(resolution);
+        const QString resolutionText = mode.preferred ? tr("%1 (recomendada)").arg(sizeText) : sizeText;
+        if (existingResolution < 0) {
+            resolutionCombo_->addItem(resolutionText, resolution);
+        } else if (mode.preferred) {
+            resolutionCombo_->setItemText(existingResolution, resolutionText);
+        }
+        if (resolution != selectedResolution) continue;
+        const auto rate = QStringLiteral("%1 Hz").arg(locale().toString(mode.refreshHz, 'f', 2));
+        const auto id = QVariant::fromValue<qulonglong>(mode.id);
+        const int existingRate = refreshRateCombo_->findText(rate);
+        if (existingRate < 0) {
+            refreshRateCombo_->addItem(rate, id);
+        } else if (selectedMode && mode.id == selectedMode->id) {
+            refreshRateCombo_->setItemData(existingRate, id);
+        }
     }
-    modeCombo_->setCurrentIndex(selectedIndex);
-    modeCombo_->setEnabled(editable && !rollbackManager_->isTransactionActive() &&
-                           sel->findMode(sel->currentModeId) && modeCombo_->count() > 1);
+    resolutionCombo_->setCurrentIndex(resolutionCombo_->findData(selectedResolution));
+    refreshRateCombo_->setCurrentIndex(selectedMode
+        ? refreshRateCombo_->findData(QVariant::fromValue<qulonglong>(selectedMode->id)) : -1);
+    const bool modeEditable = editable && observedMode && !rollbackManager_->isTransactionActive();
+    resolutionCombo_->setEnabled(modeEditable && resolutionCombo_->count() > 1);
+    refreshRateCombo_->setEnabled(modeEditable && refreshRateCombo_->count() > 1);
     scaleSpinBox_->setEnabled(editable);
     scaleSlider_->setEnabled(editable);
 
@@ -744,9 +838,8 @@ void MainWindow::syncSelectedMonitorControls() {
     if (sel->active) {
         const Matrix3x3 projMat = pendingScales_.contains(sel->name)
                                       ? Matrix3x3::fromScalePercent(proposedPct) : sel->currentTransform;
-        const auto *mode = sel->findMode(selectedMode);
         const QSize projSize =
-            ScaleMath::computeLogicalSize(mode ? QSize(mode->width, mode->height) : sel->physicalSize,
+            ScaleMath::computeLogicalSize(selectedMode ? selectedResolution : sel->physicalSize,
                                           sel->rotation, projMat);
         projectedAreaLabel_->setText(
             tr("(fator RandR %1 · área lógica %2 × %3)")

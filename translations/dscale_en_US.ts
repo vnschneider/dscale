@@ -12,8 +12,12 @@
         <translation>Displays</translation>
     </message>
     <message>
-        <source>Personalize a escala de cada tela preservando a resolução nativa.</source>
-        <translation>Customize each screen's scale while preserving native physical resolution.</translation>
+        <source>Ajuste a escala, a resolução e a frequência de cada monitor.</source>
+        <translation>Adjust the scale, resolution, and refresh rate of each display.</translation>
+    </message>
+    <message>
+        <source>Modo atual: %1 × %2 a %3 Hz · %4 × %5 mm (%6 PPI) · Rotação: %7</source>
+        <translation>Current mode: %1 × %2 at %3 Hz · %4 × %5 mm (%6 PPI) · Rotation: %7</translation>
     </message>
     <message>
         <source>Escala proposta:</source>
@@ -48,8 +52,40 @@
         <translation>Display settings confirmed.</translation>
     </message>
     <message>
-        <source>Modo de vídeo (resolução e Hz):</source>
-        <translation>Video mode (resolution and Hz):</translation>
+        <source>Resolução</source>
+        <translation>Resolution</translation>
+    </message>
+    <message>
+        <source>%1 (recomendada)</source>
+        <translation>%1 (recommended)</translation>
+    </message>
+    <message>
+        <source>Atual → proposto</source>
+        <translation>Current → proposed</translation>
+    </message>
+    <message>
+        <source>Modo: %1 → %2</source>
+        <translation>Mode: %1 → %2</translation>
+    </message>
+    <message>
+        <source>Escala: %1 → %2%</source>
+        <translation>Scale: %1 → %2%</translation>
+    </message>
+    <message>
+        <source>Personalizada</source>
+        <translation>Custom</translation>
+    </message>
+    <message>
+        <source>Posição: (%1, %2) → (%3, %4)</source>
+        <translation>Position: (%1, %2) → (%3, %4)</translation>
+    </message>
+    <message>
+        <source>Frequência de atualização</source>
+        <translation>Refresh rate</translation>
+    </message>
+    <message>
+        <source>Mostra as frequências disponíveis para a resolução escolhida.</source>
+        <translation>Shows the refresh rates available for the selected resolution.</translation>
     </message>
     <message>
         <source>Nota X11: A escala por saída utiliza transformação de framebuffer XRandR (preservando o modo de vídeo escolhido), não DPI independente por monitor. Escalas &lt; 100% ampliam a área útil; &gt; 100% ampliam elementos por reamostragem.</source>

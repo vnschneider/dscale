@@ -88,7 +88,9 @@ private:
     void updateGlobalShortcut();
     void buildTitlebarMenu();
     void syncUiFromState();
+    QString summarizeDisplayChange(const OutputState &current, const CrtcOperation &proposed) const;
     void syncSelectedMonitorControls();
+    void proposeVideoMode(uint64_t modeId);
     void populateProfilesCombo();
     void executeScaleTransactionWithModal(const QMap<QString, int> &targetScales,
                                           const QString &profileId = QString(),
@@ -123,12 +125,14 @@ private:
     Dtk::Widget::DLabel *monitorAlertLabel_{nullptr};
     Dtk::Widget::DLabel *currentScaleValueLabel_{nullptr};
     Dtk::Widget::DLabel *projectedAreaLabel_{nullptr};
+    Dtk::Widget::DLabel *pendingSummaryLabel_{nullptr};
     Dtk::Widget::DSpinBox *scaleSpinBox_{nullptr};
     Dtk::Widget::DSlider *scaleSlider_{nullptr};
     std::vector<Dtk::Widget::DPushButton *> presetButtons_;
 
     QComboBox *profilesCombo_{nullptr};
-    QComboBox *modeCombo_{nullptr};
+    QComboBox *resolutionCombo_{nullptr};
+    QComboBox *refreshRateCombo_{nullptr};
     DdcBrightnessWidget *brightness_{nullptr};
     GlobalShortcut *shortcut_{nullptr};
     UpdateNotice *updates_{nullptr};

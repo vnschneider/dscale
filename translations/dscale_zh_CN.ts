@@ -12,8 +12,12 @@
         <translation>显示器</translation>
     </message>
     <message>
-        <source>Personalize a escala de cada tela preservando a resolução nativa.</source>
-        <translation>在保留原生物理分辨率的同时自定义每块屏幕的缩放比例。</translation>
+        <source>Ajuste a escala, a resolução e a frequência de cada monitor.</source>
+        <translation>调整每台显示器的缩放比例、分辨率和刷新率。</translation>
+    </message>
+    <message>
+        <source>Modo atual: %1 × %2 a %3 Hz · %4 × %5 mm (%6 PPI) · Rotação: %7</source>
+        <translation>当前模式：%1 × %2，%3 Hz · %4 × %5 mm（%6 PPI）· 旋转：%7</translation>
     </message>
     <message>
         <source>Escala proposta:</source>
@@ -52,8 +56,40 @@
         <translation>显示设置已确认。</translation>
     </message>
     <message>
-        <source>Modo de vídeo (resolução e Hz):</source>
-        <translation>显示模式（分辨率与刷新率）：</translation>
+        <source>Resolução</source>
+        <translation>分辨率</translation>
+    </message>
+    <message>
+        <source>%1 (recomendada)</source>
+        <translation>%1（推荐）</translation>
+    </message>
+    <message>
+        <source>Atual → proposto</source>
+        <translation>当前设置 → 预览设置</translation>
+    </message>
+    <message>
+        <source>Modo: %1 → %2</source>
+        <translation>显示模式：%1 → %2</translation>
+    </message>
+    <message>
+        <source>Escala: %1 → %2%</source>
+        <translation>缩放：%1 → %2%</translation>
+    </message>
+    <message>
+        <source>Personalizada</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>Posição: (%1, %2) → (%3, %4)</source>
+        <translation>位置：（%1，%2）→（%3，%4）</translation>
+    </message>
+    <message>
+        <source>Frequência de atualização</source>
+        <translation>刷新率</translation>
+    </message>
+    <message>
+        <source>Mostra as frequências disponíveis para a resolução escolhida.</source>
+        <translation>显示所选分辨率支持的刷新率。</translation>
     </message>
     <message>
         <source>Nota X11: A escala por saída utiliza transformação de framebuffer XRandR (preservando o modo de vídeo escolhido), não DPI independente por monitor. Escalas &lt; 100% ampliam a área útil; &gt; 100% ampliam elementos por reamostragem.</source>
