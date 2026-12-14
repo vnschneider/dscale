@@ -56,27 +56,61 @@ UpdateNotice::UpdateNotice(QMainWindow *window, QUrl releaseEndpoint)
     banner_->hide();
     connect(notesButton_, &QPushButton::clicked, this, [this] { QDesktopServices::openUrl(notes_); });
     connect(updateButton_, &QPushButton::clicked, this, &UpdateNotice::update);
-    QTimer::singleShot(1500, this, &UpdateNotice::check);
-    auto *timer = new QTimer(this);
-    connect(timer, &QTimer::timeout, this, &UpdateNotice::check);
-    timer->start(std::chrono::hours(12));
+    connect(&automaticTimer_, &QTimer::timeout, this, [this] { check(false); });
 }
 
-void UpdateNotice::check() {
+void UpdateNotice::setAutomaticChecks(bool enabled) {
+    if (enabled == automaticTimer_.isActive()) return;
+    if (!enabled) {
+        automaticTimer_.stop();
+        return;
+    }
+    automaticTimer_.start(std::chrono::hours(12));
+    QTimer::singleShot(1500, this, [this] {
+        if (automaticTimer_.isActive()) check(false);
+    });
+}
+
+void UpdateNotice::checkNow() { check(true); }
+
+void UpdateNotice::finishCheck(const QString &status) {
+    checking_ = false;
+    checkStatus_ = status;
+    Q_EMIT checkStatusChanged();
+}
+
+void UpdateNotice::check(bool manual) {
+    if (checking_) return;
+    checking_ = true;
+    checkStatus_ = tr("Procurando atualizações…");
+    Q_EMIT checkStatusChanged();
     QNetworkRequest request(releaseEndpoint_);
     request.setRawHeader("Accept", "application/vnd.github+json");
     request.setTransferTimeout(10000);
     auto *reply = network_.get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manual] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) return;
+        if (!manual && !automaticTimer_.isActive()) {
+            finishCheck({});
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            finishCheck(tr("Não foi possível consultar o GitHub. Tente novamente."));
+            return;
+        }
         const auto data = QJsonDocument::fromJson(reply->readAll()).object();
         const QString tag = data.value("tag_name").toString();
         static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)$"));
         const QString version = stable.match(tag).captured(1);
-        if (version.isEmpty() || data.value("draft").toBool() || data.value("prerelease").toBool() ||
-            QVersionNumber::fromString(version) <= QVersionNumber::fromString(QCoreApplication::applicationVersion()))
+        if (version.isEmpty() || data.value("draft").toBool() || data.value("prerelease").toBool()) {
+            finishCheck(tr("Não foi possível confirmar a versão estável publicada."));
             return;
+        }
+        if (QVersionNumber::fromString(version) <= QVersionNumber::fromString(QCoreApplication::applicationVersion())) {
+            banner_->hide();
+            finishCheck(tr("O DScale está atualizado."));
+            return;
+        }
 
         notes_ = QUrl(releases + "/tag/" + tag);
         if (updateButton_->isEnabled()) {
@@ -100,7 +134,8 @@ void UpdateNotice::check() {
                                   .arg(version, QCoreApplication::applicationVersion()));
         }
         banner_->show();
-        if (releaseEndpoint_.scheme() == QStringLiteral("https")) notify(version);
+        finishCheck(tr("DScale %1 disponível. Confira o aviso na janela principal.").arg(version));
+        if (!manual && releaseEndpoint_.scheme() == QStringLiteral("https")) notify(version);
     });
 }
 

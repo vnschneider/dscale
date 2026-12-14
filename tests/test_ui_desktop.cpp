@@ -6,6 +6,7 @@
 #include "ui/DdcBrightnessWidget.h"
 #include "ui/GlobalShortcut.h"
 #include "ui/UpdateNotice.h"
+#include "ui/SettingsDialog.h"
 #include <QTcpServer>
 #include <QTcpSocket>
 #include "ui/MainWindow.h"
@@ -114,11 +115,27 @@ private Q_SLOTS:
         }
         QVERIFY(update);
         QVERIFY(!update->isVisible());
+        notice.setAutomaticChecks(true);
+        notice.setAutomaticChecks(false);
+        QTest::qWait(1550);
+        QVERIFY(!requested);
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        ConfigManager cfg(tmp.filePath("cfg"), tmp.filePath("autostart"));
+        ProfileManager profiles(tmp.filePath("cfg"));
+        SettingsDialog settings(&cfg, &profiles, buildUiMockSnapshot(), false, &window, &notice);
+        QPushButton *manual = nullptr;
+        for (auto *button : settings.findChildren<QPushButton *>()) {
+            if (button->text() == QStringLiteral("Procurar atualizações agora")) manual = button;
+        }
+        QVERIFY(manual);
+        manual->click();
         QTRY_VERIFY(requested);
+        QTRY_VERIFY(!notice.isChecking());
+        QVERIFY(!notice.checkStatus().isEmpty());
         if (available) {
             QTRY_VERIFY(update->isVisible());
         } else {
-            QTest::qWait(100);
             QVERIFY(!update->isVisible());
         }
     }

@@ -8,6 +8,8 @@
 
 namespace dscale {
 
+class UpdateNotice;
+
 class SettingsDialog : public Dtk::Widget::DDialog {
     Q_OBJECT
 
@@ -16,7 +18,8 @@ public:
                             ProfileManager *profileManager,
                             const DisplaySnapshot &currentSnapshot,
                             bool trayAvailable,
-                            QWidget *parent = nullptr);
+                            QWidget *parent = nullptr,
+                            UpdateNotice *updates = nullptr);
 
 Q_SIGNALS:
     void settingsSaved(const dscale::AppSettings &newSettings);
@@ -33,10 +36,12 @@ private:
     ProfileManager *profileManager_{nullptr};
     DisplaySnapshot currentSnapshot_;
     bool trayAvailable_{false};
+    UpdateNotice *updates_{nullptr};
 
     Dtk::Widget::DSwitchButton *swStartWithSession_{nullptr};
     Dtk::Widget::DSwitchButton *swStartMinimized_{nullptr};
     Dtk::Widget::DSwitchButton *swShortcut_{nullptr};
+    Dtk::Widget::DSwitchButton *swAutoCheckUpdates_{nullptr};
     Dtk::Widget::DSwitchButton *swCloseToTray_{nullptr};
     Dtk::Widget::DSwitchButton *swRestoreOnStartup_{nullptr};
     Dtk::Widget::DSwitchButton *swAutoHotplug_{nullptr};

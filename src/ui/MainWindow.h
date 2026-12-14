@@ -26,6 +26,7 @@ namespace dscale {
 
 class DdcBrightnessWidget;
 class GlobalShortcut;
+class UpdateNotice;
 
 class MainWindow : public Dtk::Widget::DMainWindow {
     Q_OBJECT
@@ -49,6 +50,7 @@ public:
 
     void requestExplicitQuit();
     void activateAndRaise();
+    void enableUpdateChecks();
     QJsonObject handleIpcCommand(const QJsonObject &req);
 
 protected:
@@ -126,6 +128,7 @@ private:
     QComboBox *modeCombo_{nullptr};
     DdcBrightnessWidget *brightness_{nullptr};
     GlobalShortcut *shortcut_{nullptr};
+    UpdateNotice *updates_{nullptr};
     Dtk::Widget::DPushButton *btnLoadProfile_{nullptr};
     Dtk::Widget::DSwitchButton *swAutoHotplug_{nullptr};
 

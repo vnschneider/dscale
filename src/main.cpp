@@ -4,7 +4,6 @@
 #include "core/ProfileManager.h"
 #include "core/SingleInstanceIpc.h"
 #include "ui/MainWindow.h"
-#include "ui/UpdateNotice.h"
 
 #include <DAboutDialog>
 #include <DApplication>
@@ -108,7 +107,7 @@ int main(int argc, char *argv[]) {
 
     dscale::XRandRBackend backend;
     dscale::MainWindow window(&backend, &configManager, &profileManager, outcome.isAutostartLaunch);
-    dscale::UpdateNotice updates(&window);
+    window.enableUpdateChecks();
 
     ipc.startPrimaryServer([&window](const QJsonObject &req) {
         return window.handleIpcCommand(req);
