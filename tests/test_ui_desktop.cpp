@@ -269,7 +269,8 @@ esac
         auto &panel = snapshot.outputs.back();
         panel.currentModeId = 101;
         panel.modes = {{101, 1920, 1200, 60, true, true},
-                       {102, 1920, 1200, 48}, {103, 1600, 900, 60}};
+                       {102, 1920, 1200, 48}, {103, 1600, 900, 60},
+                       {104, 1600, 900, 75, true}, {105, 1920, 1200, 60}};
         const QString state = tmp.filePath("modes.json");
         MockDisplayBackend backend(snapshot, state);
         ConfigManager cfg(tmp.filePath("cfg"), tmp.filePath("autostart"));
@@ -279,10 +280,27 @@ esac
         rollback->setStateDir(tmp.filePath("state"));
         rollback->setMockStateFileForWatchdog(state);
         win.show();
-        auto *combo = win.findChild<QComboBox *>("videoModeCombo");
-        QVERIFY(combo && combo->isEnabled());
-        QCOMPARE(combo->count(), 3);
-        combo->setCurrentIndex(1);
+        auto *resolution = win.findChild<QComboBox *>("resolutionCombo");
+        auto *rate = win.findChild<QComboBox *>("refreshRateCombo");
+        auto *summary = win.findChild<QLabel *>("pendingDisplaySummary");
+        QVERIFY(resolution && resolution->isEnabled());
+        QVERIFY(rate && rate->isEnabled());
+        QVERIFY(summary && summary->isHidden());
+        QCOMPARE(resolution->count(), 2);
+        QCOMPARE(rate->count(), 2);
+        resolution->setCurrentIndex(resolution->findData(QSize(1600, 900)));
+        QVERIFY(resolution->currentText().contains(QStringLiteral("recomendada")));
+        QVERIFY(!summary->isHidden());
+        QVERIFY(summary->text().contains(panel.name));
+        QVERIFY(summary->text().contains(QStringLiteral("1920 × 1200")));
+        QVERIFY(summary->text().contains(QStringLiteral("→ 1600 × 900")));
+        QCOMPARE(rate->currentData().toULongLong(), 103ULL); // preserve 60 Hz over the preferred 75 Hz
+        QVERIFY(rate->findData(QVariant::fromValue<qulonglong>(102)) < 0);
+        QCOMPARE(backend.readSnapshot().snapshot.findOutputByName(panel.name)->currentModeId, uint64_t(101));
+        resolution->setCurrentIndex(resolution->findData(panel.physicalSize));
+        QVERIFY(!win.hasPendingChanges());
+        QVERIFY(summary->isHidden());
+        rate->setCurrentIndex(rate->findData(QVariant::fromValue<qulonglong>(102)));
         QVERIFY(win.hasPendingChanges());
         QCOMPARE(backend.readSnapshot().snapshot.findOutputByName(panel.name)->refreshHz, 60.);
         QTimer::singleShot(100, &win, [rollback] { QVERIFY(rollback->confirmTransaction().ok()); });
@@ -291,10 +309,12 @@ esac
         QCOMPARE(confirmed.findOutputByName(panel.name)->refreshHz, 48.);
         QCOMPARE(confirmed.findOutputByName(panel.name)->logicalRect, panel.logicalRect);
 
-        combo->setCurrentIndex(2);
+        resolution->setCurrentIndex(resolution->findData(QSize(1600, 900)));
+        QCOMPARE(rate->currentData().toULongLong(), 103ULL); // 60 Hz is closest to 48 Hz
         QTimer::singleShot(100, &win, [&] {
             const auto pending = backend.readSnapshot().snapshot;
             QCOMPARE(pending.findOutputByName(panel.name)->physicalSize, QSize(1600, 900));
+            QCOMPARE(pending.findOutputByName(panel.name)->refreshHz, 60.);
             QVERIFY(rollback->revertTransaction().ok());
         });
         QVERIFY(QMetaObject::invokeMethod(&win, "onApplyPendingClicked"));
@@ -305,7 +325,9 @@ esac
         QCOMPARE(restored->logicalRect, panel.logicalRect);
         QCOMPARE(restored->physicalSize, panel.physicalSize);
         QCOMPARE(restored->scaleInfo.scalePercent, 115);
+        QCOMPARE(rate->currentData().toULongLong(), 102ULL);
         QVERIFY(!win.hasPendingChanges());
+        QVERIFY(summary->isHidden());
     }
 
     void testDragPreviewDiscardAndKeyboardApply() {
