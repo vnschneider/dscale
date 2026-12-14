@@ -1,0 +1,8 @@
+{
+    "Plugin": {
+        "Version": "1.0",
+        "Id": "io.github.vnschneider.dscale.dock",
+        "Parent": "org.deepin.ds.dock",
+        "Url": "main.qml"
+    }
+}

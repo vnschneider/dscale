@@ -311,6 +311,13 @@ PanningInfo PanningInfo::fromJson(const QJsonObject &obj) {
     return p;
 }
 
+const ModeInfo *OutputState::findMode(uint64_t id) const {
+    for (const auto &mode : modes) {
+        if (mode.id == id) return &mode;
+    }
+    return nullptr;
+}
+
 QJsonObject ModeInfo::toJson() const {
     QJsonObject obj;
     obj[QStringLiteral("id")] = static_cast<qint64>(id);

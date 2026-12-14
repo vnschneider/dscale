@@ -2,6 +2,7 @@
 #include "core/MonitorManager.h"
 
 #include <QtTest/QtTest>
+#include <algorithm>
 
 using namespace dscale;
 
@@ -62,6 +63,94 @@ class TestLayoutPlanner : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    void testVideoModeMustBeAdvertisedByRequestedActiveOutput() {
+        auto snap = makeReferenceSnapshot();
+        auto &panel = snap.outputs.front();
+        panel.modes.push_back({125, 1280, 720, 60});
+        LayoutDraft draft;
+        draft.topologySignature = snap.topologySignature();
+        draft.modes.insert("HDMI-1", 125);
+        QVERIFY(!LayoutManager::buildScalePlan(snap, {}, true, draft).status.ok());
+        draft.modes.clear();
+        draft.modes.insert(panel.name, 125);
+        QVERIFY(LayoutManager::buildScalePlan(snap, {}, true, draft).status.ok());
+        draft.topologySignature.clear();
+        QCOMPARE(LayoutManager::buildScalePlan(snap, {}, true, draft).status.code,
+                 ErrorCode::TopologyChangedMidTransaction);
+    }
+
+    void testExplicitPlacementGeometryAndGuards() {
+        auto snapshot = makeReferenceSnapshot();
+        LayoutDraft draft{snapshot.topologySignature(), {{QStringLiteral("HDMI-1"),
+                                                         QStringLiteral("eDP-1"), Qt::RightEdge}}};
+        auto plan = LayoutManager::buildScalePlan(snapshot, {}, true, draft);
+        QVERIFY2(plan.status.ok(), qPrintable(plan.status.message));
+        QCOMPARE(plan.plan.targetScreenSize, QSize(3448, 1044));
+        QCOMPARE(plan.plan.primaryOutputId, snapshot.findOutputByName("eDP-1")->outputId);
+        for (const auto &op : plan.plan.crtcOps) {
+            const auto *o = snapshot.findOutputByName(op.outputNames.first());
+            QVERIFY(o);
+            QCOMPARE(op.targetLogicalRect, QRect(o->primary ? QPoint(0, 0) : QPoint(1670, 6),
+                                                 o->logicalRect.size()));
+            QCOMPARE(op.modeId, o->currentModeId);
+            QCOMPARE(op.targetScalePercent, o->scaleInfo.scalePercent);
+        }
+        draft.placements.first().edge = Qt::TopEdge;
+        plan = LayoutManager::buildScalePlan(snapshot, {}, true, draft);
+        QVERIFY(plan.status.ok());
+        QCOMPARE(plan.plan.targetScreenSize, QSize(1778, 2044));
+        snapshot.maxScreenSize.setHeight(1500);
+        QCOMPARE(LayoutManager::buildScalePlan(snapshot, {}, true, draft).status.code,
+                 ErrorCode::FramebufferLimitExceeded);
+        snapshot.outputs.front().isMirrored = true;
+        QCOMPARE(LayoutManager::buildScalePlan(snapshot, {}, true, draft).status.code,
+                 ErrorCode::MirroredOutputUnsupported);
+        draft.topologySignature.clear();
+        QCOMPARE(LayoutManager::buildScalePlan(snapshot, {}, true, draft).status.code,
+                 ErrorCode::TopologyChangedMidTransaction);
+    }
+
+    void testExplicitPlacementRejectsOverlapAndIsolatedScreen() {
+        auto snap = makeReferenceSnapshot();
+        auto third = snap.outputs.front();
+        third.name = QStringLiteral("DP-1");
+        third.crtcId = 3;
+        third.outputId = 3;
+        third.primary = false;
+        third.logicalRect.moveTopLeft(QPoint(3448, 0));
+        snap.outputs.push_back(third);
+        LayoutDraft layout{snap.topologySignature(), {{"HDMI-1", "eDP-1", Qt::RightEdge}}};
+        QCOMPARE(LayoutManager::buildScalePlan(snap, {}, true, layout).status.code,
+                 ErrorCode::LayoutOverlapOrInvalid);
+        layout.placements = {{"eDP-1", "HDMI-1", Qt::TopEdge}};
+        QCOMPARE(LayoutManager::buildScalePlan(snap, {}, true, layout).status.code,
+                 ErrorCode::LayoutOverlapOrInvalid);
+    }
+
+    void testRollbackAfterSwappingTwoOutputsPreservesOffsetsAndScales() {
+        const DisplaySnapshot saved = makeReferenceSnapshot();
+        DisplaySnapshot swapped = saved;
+        for (auto &output : swapped.outputs) {
+            const bool laptop = output.name == QStringLiteral("eDP-1");
+            output.logicalRect.moveTopLeft(laptop ? QPoint(0, 0) : QPoint(1670, 6));
+        }
+
+        const auto result = LayoutManager::buildSafeRollbackPlan(saved, swapped);
+        QVERIFY2(result.status.ok(), qPrintable(result.status.message));
+        QCOMPARE(result.plan.targetScreenSize, saved.screenSize);
+        QCOMPARE(result.plan.crtcOps.size(), saved.outputs.size());
+        for (const auto &original : saved.outputs) {
+            const auto it = std::find_if(result.plan.crtcOps.begin(), result.plan.crtcOps.end(),
+                                         [&](const CrtcOperation &op) {
+                                             return op.outputNames.contains(original.name);
+                                         });
+            QVERIFY(it != result.plan.crtcOps.end());
+            QCOMPARE(it->targetLogicalRect, original.logicalRect);
+            QCOMPARE(it->targetScalePercent, original.scaleInfo.scalePercent);
+            QCOMPARE(it->modeId, original.currentModeId);
+        }
+    }
+
     void testReference90And115PreservesExactGeometryAndOffset() {
         const DisplaySnapshot snap = makeReferenceSnapshot();
         QMap<QString, int> req;

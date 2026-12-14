@@ -1,0 +1,97 @@
+name: Release DScale
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('dscale-release-pr-{0}', github.event.pull_request.number) || 'dscale-stable-release' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine stable release version
+        id: version
+        run: python3 .github/scripts/release-version.py >> "$GITHUB_OUTPUT"
+
+      - name: Build and test the Deepin 25 package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DEEPIN_IMAGE: linuxdeepin/deepin:crimson-amd64-v1.6.0@sha256:1f988aeed0675f2c594d253095dfda4e9f0242d2110f8a8618d9336695df66e1
+        run: |
+          mkdir -p release-work/source release-work/artifacts
+          git archive HEAD | tar -x -C release-work/source
+          docker run --rm --platform linux/amd64 \
+            -e VERSION -e DEBIAN_FRONTEND=noninteractive \
+            -v "$PWD/release-work:/work" -w /work/source "$DEEPIN_IMAGE" \
+            bash -ec '
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates build-essential dpkg-dev xvfb xauth xdotool
+              apt-get build-dep -y --no-install-recommends .
+              bash .github/scripts/build-release-deb.sh
+            '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dscale-${{ steps.version.outputs.version }}-amd64
+          path: release-work/artifacts/*.deb
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dscale-${{ needs.build.outputs.version }}-amd64
+          path: release
+
+      - name: Publish stable release
+        shell: bash
+        run: |
+          tag="v$VERSION"
+          asset="dscale_${VERSION}-1_amd64.deb"
+          test -s "release/$asset"
+          if release_json=$(gh release view "$tag" --json isDraft,isPrerelease,targetCommitish,assets); then
+            if jq -e --arg asset "$asset" \
+              '(.isDraft == false and .isPrerelease == false) and any(.assets[]; .name == $asset)' \
+              <<< "$release_json" >/dev/null; then
+              echo "$tag is already published with $asset."
+              exit 0
+            fi
+            if jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' \
+              <<< "$release_json" >/dev/null; then
+              gh release upload "$tag" "release/$asset" --clobber
+              gh release edit "$tag" --draft=false --latest
+              exit 0
+            fi
+            echo "::error::Release $tag exists in an unexpected state; refusing to replace it."
+            exit 1
+          fi
+          gh release create "$tag" "release/$asset" --target "$GITHUB_SHA" \
+            --title "DScale $VERSION" --generate-notes --latest

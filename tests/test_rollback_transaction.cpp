@@ -134,7 +134,10 @@ private Q_SLOTS:
         target[QStringLiteral("eDP-1")] = 125;
 
         // Use 1-second confirmation timeout
-        QVERIFY(rb.beginScaleTransaction(target, 1).ok());
+        const auto original = backend.readSnapshot().snapshot;
+        LayoutDraft layout{original.topologySignature(), {{"HDMI-1", "eDP-1", Qt::RightEdge}}};
+        QVERIFY(rb.beginScaleTransaction(target, 1, true, layout).ok());
+        QCOMPARE(backend.readSnapshot().snapshot.findOutputByName("eDP-1")->logicalRect.x(), 0);
         QCOMPARE(backend.readSnapshot().snapshot.findOutputByName(QStringLiteral("eDP-1"))
                      ->scaleInfo.scalePercent,
                  125);
@@ -143,6 +146,8 @@ private Q_SLOTS:
         QVERIFY(!rb.isTransactionActive());
 
         const auto restored = backend.readSnapshot().snapshot;
+        for (const auto &o : original.outputs)
+            QCOMPARE(restored.findOutputByName(o.name)->logicalRect, o.logicalRect);
         QCOMPARE(restored.findOutputByName(QStringLiteral("HDMI-1"))->scaleInfo.scalePercent, 100);
         QCOMPARE(restored.findOutputByName(QStringLiteral("eDP-1"))->scaleInfo.scalePercent, 100);
     }
@@ -181,7 +186,10 @@ private Q_SLOTS:
         QVERIFY(tmp.isValid());
         const QString mockStateFile = tmp.path() + QStringLiteral("/mock_partial.json");
 
-        MockDisplayBackend backend(buildInitialMockSnapshot(), mockStateFile);
+        auto snapshot = buildInitialMockSnapshot();
+        auto &panel = snapshot.outputs.back();
+        panel.modes = {{panel.currentModeId, 1920, 1200, 60}, {110, 1920, 1200, 48}};
+        MockDisplayBackend backend(snapshot, mockStateFile);
         EventWatcher watcher(&backend, 25);
         watcher.start();
 
@@ -195,8 +203,12 @@ private Q_SLOTS:
         target[QStringLiteral("HDMI-1")] = 90;
         target[QStringLiteral("eDP-1")] = 125;
 
-        const ResultStatus failRes = rb.beginScaleTransaction(target, 10);
+        const auto original = backend.readSnapshot().snapshot;
+        LayoutDraft layout{original.topologySignature(), {{"HDMI-1", "eDP-1", Qt::RightEdge}}};
+        const ResultStatus failRes = rb.beginScaleTransaction(target, 10, true, layout);
         QCOMPARE(failRes.code, ErrorCode::ApplyFailed);
+        for (const auto &o : original.outputs)
+            QCOMPARE(backend.readSnapshot().snapshot.findOutputByName(o.name)->logicalRect, o.logicalRect);
         QVERIFY(!rb.isTransactionActive());
         QCOMPARE(backend.readSnapshot().snapshot.findOutputByName(QStringLiteral("HDMI-1"))
                      ->scaleInfo.scalePercent,
@@ -205,10 +217,12 @@ private Q_SLOTS:
         // 2. Hotplug mid-confirmation: unplug HDMI-1 while waiting for confirmation
         backend.setFailOnCrtcIndex(-1);
         QSignalSpy revertedSpy(&rb, &RollbackManager::transactionReverted);
-        QVERIFY(rb.beginScaleTransaction(target, 15).ok());
+        layout.modes.insert(panel.name, 110);
+        QVERIFY(rb.beginScaleTransaction(target, 15, true, layout).ok());
         QVERIFY(rb.isTransactionActive());
 
         DisplaySnapshot unplugged = backend.readSnapshot().snapshot;
+        QCOMPARE(unplugged.findOutputByName(panel.name)->refreshHz, 48.);
         for (auto &o : unplugged.outputs) {
             if (o.name == QStringLiteral("HDMI-1")) {
                 o.connected = false;
@@ -225,6 +239,8 @@ private Q_SLOTS:
         QVERIFY(!rb.isTransactionActive());
 
         const DisplaySnapshot safeAfterHotplug = backend.readSnapshot().snapshot;
+        QCOMPARE(safeAfterHotplug.findOutputByName(panel.name)->currentModeId, panel.currentModeId);
+        QCOMPARE(safeAfterHotplug.findOutputByName(panel.name)->refreshHz, 60.);
         // Remaining active screen eDP-1 restored to 100%, disconnected HDMI-1 stays untouched/off
         QVERIFY(!safeAfterHotplug.findOutputByName(QStringLiteral("HDMI-1"))->active);
         QVERIFY(safeAfterHotplug.findOutputByName(QStringLiteral("eDP-1"))->active);

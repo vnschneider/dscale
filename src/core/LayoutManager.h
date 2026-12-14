@@ -10,6 +10,22 @@ struct PlanOutcome {
     ApplyPlan plan;
 };
 
+// Keep the attachment rather than canvas pixels so a scale edit in the same
+// transaction still puts the monitors edge to edge at their new logical sizes.
+struct MonitorPlacement {
+    QString output;
+    QString anchor;
+    Qt::Edge edge;
+};
+
+struct LayoutDraft {
+    QString topologySignature;
+    QList<MonitorPlacement> placements;
+    QMap<QString, uint64_t> modes{};
+
+    bool isEmpty() const { return placements.isEmpty() && modes.isEmpty(); }
+};
+
 class LayoutManager {
 public:
     // Builds a validated ApplyPlan for the requested per-output scale percentages.
@@ -20,7 +36,8 @@ public:
     // with allowOverwriteCustomMatrix == true.
     static PlanOutcome buildScalePlan(const DisplaySnapshot &current,
                                       const QMap<QString, int> &requestedScalesByOutputName,
-                                      bool allowOverwriteCustomMatrix = true);
+                                       bool allowOverwriteCustomMatrix = true,
+                                       const LayoutDraft &layout = {});
 
     // Builds a safe rollback plan from a captured snapshot reconciled against the
     // currently observed live display snapshot (handling hotplug mid-confirmation safely:

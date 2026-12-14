@@ -15,6 +15,7 @@ QJsonObject AppSettings::toJson() const {
     obj[QStringLiteral("schemaVersion")] = 1;
     obj[QStringLiteral("startWithSession")] = startWithSession;
     obj[QStringLiteral("startMinimized")] = startMinimized;
+    obj[QStringLiteral("globalShortcutEnabled")] = globalShortcutEnabled;
     obj[QStringLiteral("closeToTray")] = closeToTray;
     obj[QStringLiteral("restoreLastConfirmedOnStartup")] = restoreLastConfirmedOnStartup;
     obj[QStringLiteral("autoApplyProfilesOnHotplug")] = autoApplyProfilesOnHotplug;
@@ -47,6 +48,7 @@ AppSettings AppSettings::fromJson(const QJsonObject &obj, bool *validOut) {
     s.schemaVersion = 1;
     s.startWithSession = obj[QStringLiteral("startWithSession")].toBool(false);
     s.startMinimized = obj[QStringLiteral("startMinimized")].toBool(false);
+    s.globalShortcutEnabled = obj[QStringLiteral("globalShortcutEnabled")].toBool(false);
     s.closeToTray = obj[QStringLiteral("closeToTray")].toBool(true);
     s.restoreLastConfirmedOnStartup =
         obj[QStringLiteral("restoreLastConfirmedOnStartup")].toBool(false);

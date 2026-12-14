@@ -93,6 +93,10 @@ QWidget *SettingsDialog::buildContentWidget() {
     vbox->setSpacing(8);
 
     const AppSettings &s = configManager_->settings();
+    vbox->addWidget(makeSettingSwitchRow(
+        tr("Mostrar DScale com Ctrl+Shift+F12"),
+        tr("Atalho global enquanto o DScale estiver aberto na sessão X11."),
+        s.globalShortcutEnabled, &swShortcut_, container));
 
     vbox->addWidget(makeSettingSwitchRow(
         tr("Iniciar o DScale com a sessão do Deepin"),
@@ -203,6 +207,7 @@ void SettingsDialog::onSaveClicked() {
     AppSettings updated = configManager_->settings();
     updated.startWithSession = swStartWithSession_->isChecked();
     updated.startMinimized = swStartMinimized_->isChecked();
+    updated.globalShortcutEnabled = swShortcut_->isChecked();
     updated.closeToTray = swCloseToTray_->isChecked();
     updated.restoreLastConfirmedOnStartup = swRestoreOnStartup_->isChecked();
     updated.autoApplyProfilesOnHotplug = swAutoHotplug_->isChecked();

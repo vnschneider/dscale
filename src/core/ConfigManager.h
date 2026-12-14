@@ -10,6 +10,7 @@ struct AppSettings {
     int schemaVersion{1};
     bool startWithSession{false};
     bool startMinimized{false};
+    bool globalShortcutEnabled{false};
     bool closeToTray{true};
     bool restoreLastConfirmedOnStartup{false};
     bool autoApplyProfilesOnHotplug{false};

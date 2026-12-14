@@ -36,6 +36,7 @@ private:
 
     Dtk::Widget::DSwitchButton *swStartWithSession_{nullptr};
     Dtk::Widget::DSwitchButton *swStartMinimized_{nullptr};
+    Dtk::Widget::DSwitchButton *swShortcut_{nullptr};
     Dtk::Widget::DSwitchButton *swCloseToTray_{nullptr};
     Dtk::Widget::DSwitchButton *swRestoreOnStartup_{nullptr};
     Dtk::Widget::DSwitchButton *swAutoHotplug_{nullptr};

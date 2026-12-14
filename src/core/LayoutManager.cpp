@@ -26,6 +26,24 @@ struct MonitorNode {
     bool placed{false};
 };
 
+// A shared corner alone is not a traversable edge for the pointer.
+bool allScreensReachable(const std::vector<MonitorNode> &nodes) {
+    std::vector<bool> visited(nodes.size(), false);
+    std::vector<size_t> queue{0};
+    visited[0] = true;
+    for (size_t i = 0; i < queue.size(); ++i) {
+        const auto &r = nodes[queue[i]].newRect;
+        for (size_t j = 0; j < nodes.size(); ++j) {
+            if (!visited[j] && (r.adjusted(-1, 0, 1, 0).intersects(nodes[j].newRect) ||
+                                r.adjusted(0, -1, 0, 1).intersects(nodes[j].newRect))) {
+                visited[j] = true;
+                queue.push_back(j);
+            }
+        }
+    }
+    return queue.size() == nodes.size();
+}
+
 double rectEdgeDistance(const QRect &a, const QRect &b) {
     int dx = 0;
     if (b.left() > a.left() + a.width()) {
@@ -243,7 +261,8 @@ void computeTopologyPreservingLayout(std::vector<MonitorNode> &nodes) {
 
 PlanOutcome LayoutManager::buildScalePlan(const DisplaySnapshot &current,
                                           const QMap<QString, int> &requestedScalesByOutputName,
-                                          bool allowOverwriteCustomMatrix) {
+                                          bool allowOverwriteCustomMatrix,
+                                          const LayoutDraft &layout) {
     PlanOutcome out;
 
     if (current.sessionKind == SessionKind::Wayland ||
@@ -339,6 +358,21 @@ PlanOutcome LayoutManager::buildScalePlan(const DisplaySnapshot &current,
     std::vector<MonitorNode> nodes;
     nodes.reserve(activeOuts.size());
 
+    if (!layout.isEmpty() && layout.topologySignature != current.topologySignature()) {
+        out.status = ResultStatus::failure(ErrorCode::TopologyChangedMidTransaction,
+            QCoreApplication::translate("LayoutManager", "A disposição das telas mudou. Refaça a prévia."));
+        return out;
+    }
+    for (auto it = layout.modes.cbegin(); it != layout.modes.cend(); ++it) {
+        const auto *output = current.findOutputByName(it.key());
+        const auto *mode = output ? output->findMode(it.value()) : nullptr;
+        if (!output || !output->connected || !output->active || !mode || !mode->id ||
+            mode->width <= 0 || mode->height <= 0) {
+            out.status = ResultStatus::failure(ErrorCode::LayoutOverlapOrInvalid,
+                QCoreApplication::translate("LayoutManager", "Modo de vídeo indisponível para %1.").arg(it.key()));
+            return out;
+        }
+    }
     uint64_t primaryId = 0;
     for (const auto &o : activeOuts) {
         if (o.primary) {
@@ -387,8 +421,13 @@ PlanOutcome LayoutManager::buildScalePlan(const DisplaySnapshot &current,
                                      : 100;
         }
 
+        if (layout.modes.contains(o.name)) {
+            const auto *mode = o.findMode(layout.modes.value(o.name));
+            node.state.currentModeId = mode->id;
+            node.state.physicalSize = QSize(mode->width, mode->height);
+        }
         node.newLogicalSize =
-            ScaleMath::computeLogicalSize(o.physicalSize, o.rotation, node.targetMatrix);
+            ScaleMath::computeLogicalSize(node.state.physicalSize, o.rotation, node.targetMatrix);
         if (node.newLogicalSize.width() <= 0 || node.newLogicalSize.height() <= 0) {
             out.status = ResultStatus::failure(
                 ErrorCode::LayoutOverlapOrInvalid,
@@ -411,7 +450,18 @@ PlanOutcome LayoutManager::buildScalePlan(const DisplaySnapshot &current,
         }
     }
 
-    if (anyMirroredUntouched && requestedScalesByOutputName.isEmpty()) {
+    const bool positioning = !layout.placements.isEmpty();
+    if (!layout.isEmpty() && (anyMirroredUntouched || nodes.size() != activeOuts.size())) {
+        out.status = ResultStatus::failure(ErrorCode::MirroredOutputUnsupported,
+            QCoreApplication::translate("LayoutManager", "Desative o espelhamento antes de mover as telas."));
+        return out;
+    }
+    const bool sameSizes = std::all_of(nodes.begin(), nodes.end(), [](const MonitorNode &n) {
+        return n.newLogicalSize == n.state.logicalRect.size();
+    });
+    if (requestedScalesByOutputName.isEmpty() &&
+        ((layout.modes.isEmpty() && (positioning || anyMirroredUntouched)) ||
+         (!layout.modes.isEmpty() && sameSizes))) {
         for (auto &n : nodes) {
             n.newRect = QRect(n.state.logicalRect.topLeft(), n.newLogicalSize);
             n.placed = true;
@@ -420,6 +470,46 @@ PlanOutcome LayoutManager::buildScalePlan(const DisplaySnapshot &current,
         computeTopologyPreservingLayout(nodes);
     }
 
+    if (positioning) {
+        QMap<QString, MonitorNode *> byName;
+        for (auto &node : nodes) byName.insert(node.state.name, &node);
+        for (const auto &placement : layout.placements) {
+            auto *moving = byName.value(placement.output);
+            const auto *anchor = byName.value(placement.anchor);
+            if (!moving || !anchor || moving == anchor) {
+                out.status = ResultStatus::failure(ErrorCode::LayoutOverlapOrInvalid,
+                    QCoreApplication::translate("LayoutManager", "Selecione duas telas ativas diferentes."));
+                return out;
+            }
+            QRect &r = moving->newRect;
+            const QRect &a = anchor->newRect;
+            if (placement.edge == Qt::LeftEdge || placement.edge == Qt::RightEdge) {
+                if (r.bottom() < a.top() || r.top() > a.bottom()) r.moveTop(a.top());
+                r.moveLeft(placement.edge == Qt::LeftEdge ? a.left() - r.width() : a.right() + 1);
+            } else {
+                if (r.right() < a.left() || r.left() > a.right()) r.moveLeft(a.left());
+                r.moveTop(placement.edge == Qt::TopEdge ? a.top() - r.height() : a.bottom() + 1);
+            }
+        }
+        QRect bounds;
+        for (const auto &node : nodes) bounds |= node.newRect;
+        for (auto &node : nodes) node.newRect.translate(-bounds.topLeft());
+        for (size_t i = 0; i < nodes.size(); ++i) {
+            for (size_t j = 0; j < i; ++j) {
+                if (nodes[i].newRect.intersects(nodes[j].newRect)) {
+                    out.status = ResultStatus::failure(ErrorCode::LayoutOverlapOrInvalid,
+                        QCoreApplication::translate("LayoutManager", "A disposição proposta sobrepõe telas."));
+                    return out;
+                }
+            }
+        }
+    }
+
+    if (positioning && !allScreensReachable(nodes)) {
+        out.status = ResultStatus::failure(ErrorCode::LayoutOverlapOrInvalid,
+            QCoreApplication::translate("LayoutManager", "Uma tela ficaria isolada. Mova primeiro outra tela."));
+        return out;
+    }
     int targetFbW = 0;
     int targetFbH = 0;
     for (const auto &n : nodes) {
@@ -481,7 +571,8 @@ PlanOutcome LayoutManager::buildScalePlan(const DisplaySnapshot &current,
         op.filter = n.targetFilter;
         // Clear stale panning when changing scale so cursor is never trapped in old panning box;
         // preserve untouched panning only if output was not modified.
-        if (requestedScalesByOutputName.contains(n.state.name)) {
+        if (requestedScalesByOutputName.contains(n.state.name) || layout.modes.contains(n.state.name) ||
+            (!layout.isEmpty() && n.newRect.topLeft() != n.state.logicalRect.topLeft())) {
             op.targetPanning = PanningInfo{};
         } else {
             op.targetPanning = n.state.panning;
@@ -562,10 +653,16 @@ PlanOutcome LayoutManager::buildSafeRollbackPlan(const DisplaySnapshot &savedSna
     // leave all screens disabled. For every currently active output that existed in savedSnapshot,
     // restore its saved scale percentage (or 100% fallback), while preserving new outputs as-is.
     QMap<QString, int> safeScales;
+    LayoutDraft safeLayout;
+    safeLayout.topologySignature = liveSnapshot.topologySignature();
     for (const auto &liveOut : liveActive) {
         const OutputState *savedMatch = nullptr;
         if (!liveOut.persistentMonitorId.isEmpty()) {
             savedMatch = savedSnapshot.findOutputByPersistentId(liveOut.persistentMonitorId);
+        }
+        if (savedMatch && savedMatch->active && !liveOut.isMirrored && !liveOut.sharesCrtc &&
+            liveOut.currentModeId != savedMatch->currentModeId && liveOut.findMode(savedMatch->currentModeId)) {
+            safeLayout.modes.insert(liveOut.name, savedMatch->currentModeId);
         }
         if (!savedMatch) {
             savedMatch = savedSnapshot.findOutputByName(liveOut.name);
@@ -579,7 +676,11 @@ PlanOutcome LayoutManager::buildSafeRollbackPlan(const DisplaySnapshot &savedSna
         }
     }
 
-    out = buildScalePlan(liveSnapshot, safeScales, true);
+    out = buildScalePlan(liveSnapshot, safeScales, true, safeLayout);
+    if (!out.status.ok() && !safeLayout.isEmpty()) {
+        // The old mode may not fit the new topology. Prefer a usable scale-only recovery.
+        out = buildScalePlan(liveSnapshot, safeScales, true);
+    }
     out.plan.warnings << QCoreApplication::translate(
         "LayoutManager",
         "Topologia mudou durante a confirmação (hotplug). Rollback parcial seguro aplicado às telas ativas.");

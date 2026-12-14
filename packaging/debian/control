@@ -16,7 +16,9 @@ Build-Depends:
  libdtk6gui-dev,
  libdtk6widget-dev,
  libx11-dev,
- libxrandr-dev
+ libxcb1-dev,
+ libxrandr-dev,
+ libxrender-dev
 Standards-Version: 4.6.2
 Homepage: https://github.com/vnschneider/dscale
 Rules-Requires-Root: no
@@ -25,6 +27,7 @@ Package: dscale
 Architecture: amd64
 Depends: ${shlibs:Depends}, ${misc:Depends}, debconf (>= 0.5) | debconf-2.0
 Recommends: dde-qt6integration, x11-xserver-utils
+Suggests: ddcutil
 Description: Native per-monitor XRandR scale manager for X11 on Deepin
  DScale ("Your screens. Your scale.") is an independent, lightweight native
  desktop application built with Qt 6 and DTK 6 for managing per-monitor

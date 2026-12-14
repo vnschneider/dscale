@@ -105,7 +105,8 @@ int RollbackManager::remainingSeconds() const {
 
 ResultStatus RollbackManager::beginScaleTransaction(const QMap<QString, int> &requestedScales,
                                                     int timeoutSeconds,
-                                                    bool allowOverwriteCustomMatrix) {
+                                                    bool allowOverwriteCustomMatrix,
+                                                    const LayoutDraft &layout) {
     if (active_) {
         return ResultStatus::failure(
             ErrorCode::TransactionInProgress,
@@ -133,7 +134,7 @@ ResultStatus RollbackManager::beginScaleTransaction(const QMap<QString, int> &re
     }
 
     const PlanOutcome planOut =
-        LayoutManager::buildScalePlan(curRead.snapshot, requestedScales, allowOverwriteCustomMatrix);
+        LayoutManager::buildScalePlan(curRead.snapshot, requestedScales, allowOverwriteCustomMatrix, layout);
     if (!planOut.status.ok()) {
         return planOut.status;
     }

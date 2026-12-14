@@ -25,11 +25,13 @@ public:
 
 Q_SIGNALS:
     void outputSelected(const QString &outputName);
+    void placementRequested(const QString &output, const QString &anchor, Qt::Edge edge);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
     void leaveEvent(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
 
@@ -47,6 +49,12 @@ private:
     QMap<QString, int> pendingScales_;
     QString selectedOutputName_;
     QString hoveredOutputName_;
+    QString dragSource_;
+    QString keyboardSource_;
+    QPointF pressPoint_;
+    QPointF dragPoint_;
+    bool dragging_{false};
+    static Qt::Edge nearestEdge(const QRectF &rect, const QPointF &pos);
     std::vector<HitItem> hitItems_;
 };
 

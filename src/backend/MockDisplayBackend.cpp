@@ -96,6 +96,14 @@ ResultStatus MockDisplayBackend::applyPlan(const ApplyPlan &plan) {
         const auto &op = plan.crtcOps[idx];
         for (auto &out : snapshot_.outputs) {
             if (out.active && out.crtcId == op.crtcId) {
+                out.currentModeId = op.modeId;
+                for (auto &mode : out.modes) {
+                    mode.current = mode.id == op.modeId;
+                    if (mode.current) {
+                        out.physicalSize = {mode.width, mode.height};
+                        out.refreshHz = mode.refreshHz;
+                    }
+                }
                 out.logicalRect = op.targetLogicalRect;
                 out.currentTransform = op.targetTransform;
                 out.pendingTransform = op.targetTransform;

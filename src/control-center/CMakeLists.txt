@@ -1,0 +1,26 @@
+find_package(DdeControlCenter CONFIG REQUIRED)
+if(NOT DDE_CONTROL_CENTER_PLUGIN_VERSION STREQUAL "1.1")
+    message(FATAL_ERROR "DScale requires Control Center plugin layout v1.1")
+endif()
+
+set(plugin_dir "${CMAKE_INSTALL_LIBDIR}/dde-control-center/${DDE_CONTROL_CENTER_PLUGIN_DIR}/dscale")
+add_library(dscale-control-center MODULE ControlCenterPage.cpp)
+set_target_properties(dscale-control-center PROPERTIES PREFIX "" OUTPUT_NAME dscale)
+set_property(TARGET dscale-control-center APPEND PROPERTY AUTOMOC_MACRO_NAMES DCC_FACTORY_CLASS)
+target_link_libraries(dscale-control-center PRIVATE Dde::Control-Center Qt6::Core)
+install(TARGETS dscale-control-center LIBRARY DESTINATION "${plugin_dir}" COMPONENT control-center)
+install(FILES qmldir Dscale.qml DscaleMain.qml DESTINATION "${plugin_dir}" COMPONENT control-center)
+
+if(BUILD_TESTING)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    find_program(DCC_TEST_HOST dde-control-center PATHS /usr/libexec/deepin NO_DEFAULT_PATH)
+    find_program(DCC_TEST_XVFB xvfb-run)
+    find_program(DCC_TEST_DBUS dbus-run-session)
+    find_program(DCC_TEST_BUSCTL busctl)
+    if(Python3_FOUND AND DCC_TEST_HOST AND DCC_TEST_XVFB AND DCC_TEST_DBUS AND DCC_TEST_BUSCTL)
+        add_test(NAME test_control_center_page COMMAND "${DCC_TEST_XVFB}" -a "${DCC_TEST_DBUS}" --
+            "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_control_center_page.py"
+            "${CMAKE_COMMAND}" "${PROJECT_BINARY_DIR}" "$<TARGET_FILE:dscale>" "${DCC_TEST_HOST}")
+        set_tests_properties(test_control_center_page PROPERTIES TIMEOUT 40)
+    endif()
+endif()
