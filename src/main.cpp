@@ -10,8 +10,10 @@
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
+#include <QProcess>
 #include <QSystemTrayIcon>
 #include <QTranslator>
+#include <memory>
 
 DWIDGET_USE_NAMESPACE
 
@@ -72,6 +74,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName(QStringLiteral("dscale"));
     app.setApplicationDisplayName(QStringLiteral("DScale"));
     app.setProductName(QStringLiteral("DScale"));
+    app.setApplicationHomePage(QStringLiteral("https://dscale.fabitz.com.br/"));
     app.setApplicationVersion(QStringLiteral(DSCALE_VERSION));
     app.setProductIcon(QIcon(QStringLiteral(":/icons/app.svg")));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/app.svg")));
@@ -106,15 +109,24 @@ int main(int argc, char *argv[]) {
     profileManager.load();
 
     dscale::XRandRBackend backend;
-    dscale::MainWindow window(&backend, &configManager, &profileManager, outcome.isAutostartLaunch);
-    window.enableUpdateChecks();
+    auto window = std::make_unique<dscale::MainWindow>(
+        &backend, &configManager, &profileManager, outcome.isAutostartLaunch);
+    const QString executable = app.applicationFilePath();
+    bool restart = false;
+    QStringList restartArgs;
+    QObject::connect(window.get(), &dscale::MainWindow::restartAfterUpdate, &app, [&](bool startInTray) {
+        restart = true;
+        if (startInTray) restartArgs << QStringLiteral("--tray");
+        QCoreApplication::exit(0);
+    });
+    window->enableUpdateChecks();
 
     ipc.startPrimaryServer([&window](const QJsonObject &req) {
-        return window.handleIpcCommand(req);
+        return window->handleIpcCommand(req);
     });
     QObject::connect(&ipc,
                      &dscale::SingleInstanceIpc::activateRequested,
-                     &window,
+                     window.get(),
                      &dscale::MainWindow::activateAndRaise);
 
     // Do not quit event loop when closing window to tray; quit explicitly via Tray/Menu!
@@ -126,9 +138,16 @@ int main(int argc, char *argv[]) {
                    (outcome.isAutostartLaunch && configManager.settings().startMinimized));
 
     if (!startHidden) {
-        window.show();
+        window->show();
     }
 
     DApplication::registerDDESession();
-    return app.exec();
+    const int result = app.exec();
+    ipc.stopServer();
+    window.reset();
+    if (restart && !QProcess::startDetached(executable, restartArgs)) {
+        qWarning("Could not restart DScale after the update");
+        return 1;
+    }
+    return result;
 }

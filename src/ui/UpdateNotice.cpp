@@ -34,7 +34,9 @@ UpdateNotice::UpdateNotice(QMainWindow *window, QUrl releaseEndpoint)
     : QObject(window),
       releaseEndpoint_(releaseEndpoint.isEmpty()
           ? QUrl(QStringLiteral("https://api.github.com/repos/vnschneider/dscale/releases/latest"))
-          : releaseEndpoint) {
+          : releaseEndpoint),
+      executablePath_(QCoreApplication::applicationFilePath()),
+      installation_(QStringLiteral("/var/lib/dpkg")) {
     auto *content = window->takeCentralWidget();
     auto *container = new QWidget(window);
     auto *layout = new QVBoxLayout(container);
@@ -55,7 +57,14 @@ UpdateNotice::UpdateNotice(QMainWindow *window, QUrl releaseEndpoint)
     window->setCentralWidget(container);
     banner_->hide();
     connect(notesButton_, &QPushButton::clicked, this, [this] { QDesktopServices::openUrl(notes_); });
-    connect(updateButton_, &QPushButton::clicked, this, &UpdateNotice::update);
+    connect(updateButton_, &QPushButton::clicked, this, [this] {
+        if (restartReady_) Q_EMIT restartRequested();
+        else update();
+    });
+    connect(&installation_, &InstalledUpdate::installed, this, [this] {
+        restartReady_ = true;
+        Q_EMIT restartRequested();
+    });
     connect(&automaticTimer_, &QTimer::timeout, this, [this] { check(false); });
 }
 
@@ -80,6 +89,10 @@ void UpdateNotice::finishCheck(const QString &status) {
 }
 
 void UpdateNotice::check(bool manual) {
+    if (restartReady_) {
+        finishCheck(tr("A atualização está instalada. Reinicie o DScale para usar a nova versão."));
+        return;
+    }
     if (checking_) return;
     checking_ = true;
     checkStatus_ = tr("Procurando atualizações…");
@@ -116,6 +129,7 @@ void UpdateNotice::check(bool manual) {
         if (updateButton_->isEnabled()) {
             package_.clear();
             digest_.clear();
+            packageVersion_.clear();
 #if defined(Q_PROCESSOR_X86_64)
             const QRegularExpression file(QStringLiteral("^dscale_%1(?:-[0-9]+)?_amd64\\.deb$")
                                               .arg(QRegularExpression::escape(version)));
@@ -124,6 +138,7 @@ void UpdateNotice::check(bool manual) {
                 const QString name = asset.value("name").toString();
                 if (!file.match(name).hasMatch()) continue;
                 packageName_ = name;
+                packageVersion_ = name.section(QLatin1Char('_'), 1, 1);
                 package_ = QUrl(releases + "/download/" + tag + "/" + name);
                 static const QRegularExpression sha256(QStringLiteral("^sha256:([0-9a-f]{64})$"));
                 digest_ = QByteArray::fromHex(sha256.match(asset.value("digest").toString()).captured(1).toLatin1());
@@ -160,6 +175,7 @@ void UpdateNotice::update() {
     const QString installer = QStandardPaths::findExecutable(QStringLiteral("deepin-deb-installer"));
     if (installer.isEmpty() || digest_.isEmpty()) {
         if (QDesktopServices::openUrl(package_.isEmpty() ? notes_ : package_)) {
+            watchInstallation();
             message_->setText(tr("Abra o pacote oficial baixado no instalador de aplicativos."));
         } else {
             message_->setText(tr("Não foi possível abrir o navegador. Consulte as versões no GitHub."));
@@ -196,10 +212,23 @@ void UpdateNotice::update() {
         // Keep the verified package available for the duration of this app session.
         connect(this, &QObject::destroyed, [directory] {});
         if (QProcess::startDetached(installer, {path})) {
-            message_->setText(tr("Confirme a atualização no instalador do Deepin. Depois, reabra o DScale."));
+            message_->setText(watchInstallation()
+                ? tr("Confirme a atualização no instalador do Deepin. O DScale reiniciará após a instalação.")
+                : tr("Confirme a atualização no instalador do Deepin. Depois, reabra o DScale."));
         } else {
             message_->setText(tr("Não foi possível abrir o instalador do Deepin."));
         }
     });
+}
+
+bool UpdateNotice::watchInstallation() {
+    return executablePath_ == QStringLiteral("/usr/bin/dscale") && installation_.watchVersion(packageVersion_);
+}
+
+void UpdateNotice::deferRestart() {
+    message_->setText(tr("Atualização instalada. Termine a edição atual e reinicie o DScale."));
+    updateButton_->setText(tr("Reiniciar agora"));
+    updateButton_->setEnabled(true);
+    banner_->show();
 }
 } // namespace dscale

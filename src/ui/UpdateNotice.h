@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QTimer>
+#include "ui/InstalledUpdate.h"
 
 class QMainWindow;
 class QLabel;
@@ -19,15 +20,18 @@ public:
     void checkNow();
     bool isChecking() const { return checking_; }
     QString checkStatus() const { return checkStatus_; }
+    void deferRestart();
 
 Q_SIGNALS:
     void checkStatusChanged();
+    void restartRequested();
 
 private:
     void check(bool manual);
     void finishCheck(const QString &status);
     void notify(const QString &version);
     void update();
+    bool watchInstallation();
 
     QNetworkAccessManager network_;
     QTimer automaticTimer_;
@@ -42,6 +46,10 @@ private:
     QUrl package_;
     QByteArray digest_;
     QString packageName_;
+    QString packageVersion_;
+    const QString executablePath_;
+    InstalledUpdate installation_;
+    bool restartReady_{false};
 };
 
 } // namespace dscale

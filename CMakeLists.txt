@@ -103,6 +103,7 @@ if(DSCALE_BUILD_UI)
         src/ui/MainWindow.h
         src/ui/MainWindow.cpp
         src/ui/UpdateNotice.cpp
+        src/ui/InstalledUpdate.cpp
         src/ui/DdcBrightnessWidget.h
         src/ui/DdcBrightnessWidget.cpp
         src/ui/GlobalShortcut.cpp
