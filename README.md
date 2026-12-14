@@ -81,6 +81,8 @@ Na primeira instalação, frontends interativos do Debconf mostram o projeto, os
 
 O workflow **Release DScale** compila e testa no Deepin 25 a cada push na `main`. Por padrão, incrementa a correção da última tag estável. Para lançar uma versão maior ou menor, eleve `VERSION` no `CMakeLists.txt` antes do merge. O workflow sincroniza essa versão com o pacote, publica a tag `vMAIOR.MENOR.CORREÇÃO` e anexa `dscale_MAIOR.MENOR.CORREÇÃO-1_amd64.deb`, que o atualizador consulta. A release também recebe as notas geradas pelo GitHub. O build distribuído usa as opções padrão do pacote; as extensões opcionais do dock e da Central continuam separadas.
 
+Quando iniciado por **Atualizar agora** em uma instalação `.deb`, o DScale reinicia depois que o `dpkg` confirma a instalação. Se houver uma prévia, diálogo ou confirmação de tela em andamento, ele oferece **Reiniciar agora** para depois que você encerrar a tarefa.
+
 Download `dscale_0.1.0-1_amd64.deb` from the [Releases](https://github.com/vnschneider/dscale/releases) page and install:
 
 ```bash

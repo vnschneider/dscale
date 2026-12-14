@@ -1185,6 +1185,13 @@ void MainWindow::activateAndRaise() {
 
 void MainWindow::enableUpdateChecks() {
     updates_ = new UpdateNotice(this);
+    connect(updates_, &UpdateNotice::restartRequested, this, [this] {
+        if (rollbackManager_->isTransactionActive() || hasPendingChanges() || QApplication::activeModalWidget()) {
+            updates_->deferRestart();
+            return;
+        }
+        emit restartAfterUpdate(!isVisible() || isMinimized());
+    });
     updates_->setAutomaticChecks(configManager_->settings().autoCheckUpdates);
 }
 

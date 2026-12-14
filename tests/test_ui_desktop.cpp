@@ -6,7 +6,9 @@
 #include "ui/DdcBrightnessWidget.h"
 #include "ui/GlobalShortcut.h"
 #include "ui/UpdateNotice.h"
+#include "ui/InstalledUpdate.h"
 #include "ui/SettingsDialog.h"
+#include <QSaveFile>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include "ui/MainWindow.h"
@@ -86,6 +88,32 @@ class TestUiDesktop : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    void testInstalledUpdateWaitsForConfiguredPackage() {
+        if (!QFileInfo::exists("/usr/bin/dpkg-query")) QSKIP("Requires dpkg-query");
+        QTemporaryDir database;
+        QVERIFY(database.isValid());
+        const auto writeStatus = [&database](const QByteArray &status, const QByteArray &version) {
+            QSaveFile file(database.filePath("status"));
+            const auto data = "Package: dscale\nStatus: install ok " + status + "\nArchitecture: amd64\nVersion: " +
+                              version + "\nDescription: Test package\n\n";
+            return file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit();
+        };
+        QVERIFY(writeStatus("installed", "0.1.2-1"));
+        InstalledUpdate installation(database.path());
+        QSignalSpy ready(&installation, &InstalledUpdate::installed);
+        QVERIFY(installation.watchVersion("0.1.3-1"));
+        QTest::qWait(400);
+        QCOMPARE(ready.count(), 0);
+        QVERIFY(writeStatus("unpacked", "0.1.3-1"));
+        QTest::qWait(400);
+        QCOMPARE(ready.count(), 0);
+        QVERIFY(writeStatus("installed", "0.1.3-1"));
+        QTRY_COMPARE(ready.count(), 1);
+        QVERIFY(writeStatus("installed", "0.1.3-1"));
+        QTest::qWait(400);
+        QCOMPARE(ready.count(), 1);
+    }
+
     void testUpdateBannerReportsOnlyNewStableReleases() {
         QFETCH(QByteArray, release);
         QFETCH(bool, available);

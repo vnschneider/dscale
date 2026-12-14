@@ -53,6 +53,9 @@ public:
     void enableUpdateChecks();
     QJsonObject handleIpcCommand(const QJsonObject &req);
 
+Q_SIGNALS:
+    void restartAfterUpdate(bool startInTray);
+
 protected:
     void closeEvent(QCloseEvent *event) override;
 
