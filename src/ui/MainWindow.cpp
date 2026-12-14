@@ -1,6 +1,7 @@
 #include "ui/MainWindow.h"
 #include "ui/DdcBrightnessWidget.h"
 #include "ui/GlobalShortcut.h"
+#include "ui/UpdateNotice.h"
 
 #include "core/LayoutManager.h"
 #include "ui/ConfirmScaleDialog.h"
@@ -1049,10 +1050,11 @@ void MainWindow::onOpenSettingsDialog() {
                        profileManager_,
                        observedSnapshot_,
                        trayManager_->isTrayAvailable(),
-                       this);
-    connect(&dlg, &SettingsDialog::settingsSaved, this, [this](const AppSettings &) {
+                       this, updates_);
+    connect(&dlg, &SettingsDialog::settingsSaved, this, [this](const AppSettings &settings) {
         syncUiFromState();
         updateGlobalShortcut();
+        if (updates_) updates_->setAutomaticChecks(settings.autoCheckUpdates);
     });
     connect(&dlg, &SettingsDialog::profilesUpdated, this, [this]() {
         populateProfilesCombo();
@@ -1179,6 +1181,11 @@ void MainWindow::activateAndRaise() {
     showNormal();
     raise();
     activateWindow();
+}
+
+void MainWindow::enableUpdateChecks() {
+    updates_ = new UpdateNotice(this);
+    updates_->setAutomaticChecks(configManager_->settings().autoCheckUpdates);
 }
 
 void MainWindow::updateGlobalShortcut() {

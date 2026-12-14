@@ -1,4 +1,5 @@
 #include "ui/SettingsDialog.h"
+#include "ui/UpdateNotice.h"
 
 #include <DFrame>
 #include <DLabel>
@@ -7,6 +8,8 @@
 #include <DFontSizeManager>
 
 #include <QHBoxLayout>
+#include <QCoreApplication>
+#include <QPushButton>
 #include <QVBoxLayout>
 
 DGUI_USE_NAMESPACE
@@ -60,12 +63,14 @@ SettingsDialog::SettingsDialog(ConfigManager *configManager,
                                ProfileManager *profileManager,
                                const DisplaySnapshot &currentSnapshot,
                                bool trayAvailable,
-                               QWidget *parent)
+                                QWidget *parent,
+                                UpdateNotice *updates)
     : DDialog(parent),
       configManager_(configManager),
       profileManager_(profileManager),
       currentSnapshot_(currentSnapshot),
-      trayAvailable_(trayAvailable) {
+      trayAvailable_(trayAvailable),
+      updates_(updates) {
     setIcon(QIcon(QStringLiteral(":/icons/app.svg")));
     setTitle(tr("Preferências e integração com a sessão"));
     setMinimumWidth(520);
@@ -93,6 +98,31 @@ QWidget *SettingsDialog::buildContentWidget() {
     vbox->setSpacing(8);
 
     const AppSettings &s = configManager_->settings();
+    if (updates_) {
+        auto *versionRow = new QHBoxLayout();
+        auto *version = new DLabel(tr("Versão instalada: %1").arg(QCoreApplication::applicationVersion()), container);
+        auto *check = new QPushButton(tr("Procurar atualizações agora"), container);
+        versionRow->addWidget(version, 1);
+        versionRow->addWidget(check);
+        vbox->addLayout(versionRow);
+        auto *status = new DLabel(container);
+        status->setWordWrap(true);
+        vbox->addWidget(status);
+        const auto syncCheck = [check, status, updates = updates_] {
+            check->setEnabled(!updates->isChecking());
+            status->setText(updates->checkStatus());
+            status->setVisible(!status->text().isEmpty());
+        };
+        connect(updates_, &UpdateNotice::checkStatusChanged, this, syncCheck);
+        connect(check, &QPushButton::clicked, updates_, &UpdateNotice::checkNow);
+        syncCheck();
+        auto *automatic = makeSettingSwitchRow(
+            tr("Verificar atualizações automaticamente"),
+            tr("Consulta novas versões enquanto o DScale estiver aberto. A instalação sempre pede confirmação."),
+            s.autoCheckUpdates, &swAutoCheckUpdates_, container);
+        swAutoCheckUpdates_->setAccessibleName(tr("Verificar atualizações automaticamente"));
+        vbox->addWidget(automatic);
+    }
     vbox->addWidget(makeSettingSwitchRow(
         tr("Mostrar DScale com Ctrl+Shift+F12"),
         tr("Atalho global enquanto o DScale estiver aberto na sessão X11."),
@@ -208,6 +238,7 @@ void SettingsDialog::onSaveClicked() {
     updated.startWithSession = swStartWithSession_->isChecked();
     updated.startMinimized = swStartMinimized_->isChecked();
     updated.globalShortcutEnabled = swShortcut_->isChecked();
+    if (swAutoCheckUpdates_) updated.autoCheckUpdates = swAutoCheckUpdates_->isChecked();
     updated.closeToTray = swCloseToTray_->isChecked();
     updated.restoreLastConfirmedOnStartup = swRestoreOnStartup_->isChecked();
     updated.autoApplyProfilesOnHotplug = swAutoHotplug_->isChecked();

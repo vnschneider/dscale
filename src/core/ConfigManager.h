@@ -11,6 +11,7 @@ struct AppSettings {
     bool startWithSession{false};
     bool startMinimized{false};
     bool globalShortcutEnabled{false};
+    bool autoCheckUpdates{true};
     bool closeToTray{true};
     bool restoreLastConfirmedOnStartup{false};
     bool autoApplyProfilesOnHotplug{false};
