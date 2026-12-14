@@ -21,6 +21,8 @@ Executar matriz de testes, medir recursos, corrigir regressões, compilar DEB e 
 ## Futuro (fora do MVP)
 Reorganização drag-and-drop, modo/Hz avançado, DDC/CI brilho, atalhos globais, perfis por aplicativo (avaliar), backend Wayland/Treeland, plugin do dock e eventual integração com Central de Controle. Não ampliar escopo antes de estabilidade do núcleo.
 
+O [plano de expansão e acompanhamento](12-PLANO-DE-EXPANSAO.md) separa essas entregas, seus critérios de aceite e as evidências da execução.
+
 ## Status de Execução (atualizado em 2026-12-11)
 - **Fase 0 — Auditoria:** Concluída (`docs/10-FASE0-AUDITORIA-E-PLANO.md`). Solid mantido ativo; PoC preservada.
 - **Fase 1 — Backend de leitura:** Concluída. `XRandRBackend` + `EdidParser` + `EventWatcher` + CLI somente leitura validados no servidor X11 real (`:0`).

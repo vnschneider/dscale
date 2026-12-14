@@ -75,6 +75,12 @@ DScale is designed for **Deepin 25 (`crimson`, `amd64`)** and works cleanly with
 
 ### Option 1: Install from `.deb` Release Package
 
+Na primeira instalação, frontends interativos do Debconf mostram o projeto, os créditos e os primeiros passos. Após instalar, abra **DScale** no menu. A instalação mantém as configurações de tela e os perfis existentes.
+
+**Atualizações:** o aplicativo consulta a última release estável no GitHub ao iniciar e a cada 12 horas enquanto está aberto, inclusive na bandeja. Quando encontra uma versão mais recente, exibe um aviso na janela e solicita uma notificação do sistema uma vez por versão. **Ver changelog** abre as notas oficiais. **Atualizar agora** verifica o SHA-256 do `.deb` publicado e abre o instalador do Deepin para confirmação; sem instalador ou checksum disponível, encaminha ao GitHub. Para trocar um build de teste em `~/.local`, use o mesmo método de instalação local.
+
+O workflow **Release DScale** compila e testa no Deepin 25 a cada push na `main`. Por padrão, incrementa a correção da última tag estável. Para lançar uma versão maior ou menor, eleve `VERSION` no `CMakeLists.txt` antes do merge. O workflow sincroniza essa versão com o pacote, publica a tag `vMAIOR.MENOR.CORREÇÃO` e anexa `dscale_MAIOR.MENOR.CORREÇÃO-1_amd64.deb`, que o atualizador consulta. A release também recebe as notas geradas pelo GitHub. O build distribuído usa as opções padrão do pacote; as extensões opcionais do dock e da Central continuam separadas.
+
 Download `dscale_0.1.0-1_amd64.deb` from the [Releases](https://github.com/vnschneider/dscale/releases) page and install:
 
 ```bash
@@ -96,7 +102,7 @@ sudo apt update && sudo apt install -y \
   build-essential cmake ninja-build debhelper pkgconf \
   qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
   libdtk6core-dev libdtk6gui-dev libdtk6widget-dev libdtk6log-dev \
-  libx11-dev libxrandr-dev
+  libx11-dev libxrandr-dev libxcb1-dev
 ```
 
 Compile and run the automated test suite (`CTest`):
@@ -172,3 +178,32 @@ Contributions are welcome! Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** be
 ## License
 
 DScale is free and open-source software licensed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)**. See [LICENSE](LICENSE) for the full text.
+### Applet opcional do dock (Deepin 25)
+
+O botão **DScale** abre a janela mesmo com a bandeja recolhida. Se o aplicativo já estiver aberto, o clique traz a mesma instância à frente. Escala, resolução e confirmação continuam na janela.
+
+O build padrão não requer o SDK do dock. Para compilar o applet com o SDK `libdde-shell-dev` correspondente ao `dde-shell` instalado:
+
+```sh
+cmake -S . -B build-dock -DDSCALE_BUILD_DOCK=ON -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build-dock
+ctest --test-dir build-dock --output-on-failure
+DESTDIR="$PWD/stage-dock" cmake --install build-dock
+```
+
+O último comando prepara uma árvore de instalação local. O módulo fica em `lib/<multiarch>/dde-shell` (conforme `CMAKE_INSTALL_LIBDIR`) e o pacote QML em `share/dde-shell/io.github.vnschneider.dscale.dock`, ambos sob o prefixo. O executável `dscale` deve estar no `PATH` da sessão.
+
+### Página opcional da Central de Controle (Deepin 25)
+
+**Sistema → DScale** mostra a saída de `dscale --status` ao abrir a página ou clicar em **Atualizar**. **Abrir DScale** leva à janela do aplicativo para editar e confirmar mudanças. A página requer `dscale` no `PATH` e funciona independentemente do applet do dock.
+
+Com `dde-control-center-dev` correspondente à Central instalada (validado com 6.1.113):
+
+```sh
+cmake -S . -B build-dcc -DDSCALE_BUILD_CONTROL_CENTER=ON -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build-dcc
+ctest --test-dir build-dcc --output-on-failure
+DESTDIR="$PWD/stage-dcc" cmake --install build-dcc --component control-center
+```
+
+Esse componente contém somente o diretório `dscale/` dentro de `dde-control-center/plugins_v1.1/`. Sua remoção não exige remover o aplicativo, a bandeja nem o applet do dock.

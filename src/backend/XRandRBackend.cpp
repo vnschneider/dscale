@@ -722,6 +722,10 @@ ResultStatus XRandRBackend::applyPlan(const ApplyPlan &plan) {
                         "Verificação pós-aplicação falhou: saída '%1' não permaneceu ativa.")
                         .arg(outName));
             }
+            if (liveOut->currentModeId != op.modeId) {
+                return ResultStatus::failure(ErrorCode::VerificationMismatch,
+                    QCoreApplication::translate("XRandRBackend", "Modo de vídeo divergente em %1.").arg(outName));
+            }
             if (std::abs(liveOut->logicalRect.x() - op.targetLogicalRect.x()) > 2 ||
                 std::abs(liveOut->logicalRect.y() - op.targetLogicalRect.y()) > 2 ||
                 std::abs(liveOut->logicalRect.width() - op.targetLogicalRect.width()) > 2 ||

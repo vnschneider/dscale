@@ -145,6 +145,7 @@ DisplayChangeFlags EventWatcher::diffSnapshots(const DisplaySnapshot &before,
             flags |= DisplayChangeFlag::ScaleChanged;
         }
         if (bOut->physicalSize != aOut.physicalSize ||
+            bOut->currentModeId != aOut.currentModeId ||
             std::abs(bOut->refreshHz - aOut.refreshHz) > 0.05 ||
             bOut->rotation != aOut.rotation ||
             bOut->logicalRect != aOut.logicalRect) {

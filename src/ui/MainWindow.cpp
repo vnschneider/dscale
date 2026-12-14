@@ -1,4 +1,6 @@
 #include "ui/MainWindow.h"
+#include "ui/DdcBrightnessWidget.h"
+#include "ui/GlobalShortcut.h"
 
 #include "core/LayoutManager.h"
 #include "ui/ConfirmScaleDialog.h"
@@ -23,6 +25,7 @@
 #include <QShortcut>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <algorithm>
 
 static void ensureMainQrcInitialized() {
     Q_INIT_RESOURCE(dscale);
@@ -51,6 +54,12 @@ MainWindow::MainWindow(DisplayBackend *backend,
 
     buildUi();
     buildTitlebarMenu();
+    shortcut_ = new GlobalShortcut(this);
+    connect(shortcut_, &GlobalShortcut::activated, this, &MainWindow::activateAndRaise);
+    connect(shortcut_, &GlobalShortcut::registrationFailed, this, [this](const QString &error) {
+        sendMessage(windowIcon(), error);
+    });
+    updateGlobalShortcut();
 
     connect(eventWatcher_,
             &EventWatcher::snapshotChanged,
@@ -250,12 +259,41 @@ void MainWindow::buildUi() {
     canvasLayout->setContentsMargins(12, 12, 12, 12);
     canvasWidget_ = new MonitorCanvasWidget(canvasCard);
     canvasLayout->addWidget(canvasWidget_);
+    layoutHint_ = new DLabel(tr("Arraste uma tela até a borda de outra. Teclado: Espaço marca a tela; "
+                                "setas selecionam a referência; Shift + seta escolhe o lado."), canvasCard);
+    layoutHint_->setWordWrap(true);
+    canvasWidget_->setAccessibleDescription(layoutHint_->text());
+    canvasLayout->addWidget(layoutHint_);
     rootLayout->addWidget(canvasCard);
 
     connect(canvasWidget_,
             &MonitorCanvasWidget::outputSelected,
             this,
             &MainWindow::onOutputSelected);
+    connect(canvasWidget_, &MonitorCanvasWidget::placementRequested, this,
+            [this](const QString &output, const QString &anchor, Qt::Edge edge) {
+        if (!backend_->canModifyDisplay() || rollbackManager_->isTransactionActive()) return;
+        LayoutDraft draft = pendingLayout_;
+        draft.topologySignature = observedSnapshot_.topologySignature();
+        draft.placements.append({output, anchor, edge});
+        const auto preview = LayoutManager::buildScalePlan(observedSnapshot_, pendingScales_, true, draft);
+        if (!preview.status.ok()) {
+            sendMessage(QIcon(QStringLiteral(":/icons/app.svg")), preview.status.message);
+            return;
+        }
+        LayoutDraft baseDraft = draft;
+        baseDraft.placements.clear();
+        const auto base = LayoutManager::buildScalePlan(observedSnapshot_, pendingScales_, true, baseDraft);
+        const bool originalLayout = base.status.ok() && std::equal(
+            base.plan.crtcOps.begin(), base.plan.crtcOps.end(),
+            preview.plan.crtcOps.begin(), preview.plan.crtcOps.end(),
+            [](const CrtcOperation &a, const CrtcOperation &b) {
+                return a.crtcId == b.crtcId && a.targetLogicalRect == b.targetLogicalRect;
+            });
+        pendingLayout_ = originalLayout ? baseDraft : draft;
+        pendingProfileId_.clear();
+        syncUiFromState();
+    });
 
     // 3. Selected Monitor Control Card
     auto *controlCard = new DFrame(central);
@@ -277,6 +315,30 @@ void MainWindow::buildUi() {
     monInfoCol->addWidget(monitorSpecsLabel_);
     monInfoRow->addLayout(monInfoCol, 1);
     ctrlLayout->addLayout(monInfoRow);
+
+    auto *modeRow = new QHBoxLayout();
+    auto *modeLabel = new DLabel(tr("Modo de vídeo (resolução e Hz):"), controlCard);
+    modeCombo_ = new QComboBox(controlCard);
+    modeCombo_->setObjectName(QStringLiteral("videoModeCombo"));
+    modeLabel->setBuddy(modeCombo_);
+    modeCombo_->setAccessibleName(modeLabel->text());
+    modeRow->addWidget(modeLabel);
+    modeRow->addWidget(modeCombo_);
+    modeRow->addStretch();
+    ctrlLayout->addLayout(modeRow);
+    brightness_ = new DdcBrightnessWidget(controlCard);
+    ctrlLayout->addWidget(brightness_);
+    connect(modeCombo_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (updatingControls_ || index < 0) return;
+        const auto *out = observedSnapshot_.findOutputByName(selectedOutputName_);
+        if (!out || !modeCombo_->isEnabled()) return;
+        const auto modeId = modeCombo_->itemData(index).toULongLong();
+        pendingLayout_.topologySignature = observedSnapshot_.topologySignature();
+        if (modeId == out->currentModeId) pendingLayout_.modes.remove(out->name);
+        else pendingLayout_.modes.insert(out->name, modeId);
+        pendingProfileId_.clear();
+        syncUiFromState();
+    });
 
     monitorAlertLabel_ = new DLabel(controlCard);
     monitorAlertLabel_->setWordWrap(true);
@@ -362,7 +424,7 @@ void MainWindow::buildUi() {
 
     // Honest X11 transformation disclosure (mandatory rule in AGENTS.md & 04-DESIGN.md)
     auto *x11Notice = new DLabel(
-        tr("Nota X11: A escala por saída utiliza transformação de framebuffer XRandR (preservando resolução e Hz nativos), "
+        tr("Nota X11: A escala por saída utiliza transformação de framebuffer XRandR (preservando o modo de vídeo escolhido), "
            "não DPI independente por monitor. Escalas < 100% ampliam a área útil; > 100% ampliam elementos por reamostragem."),
         controlCard);
     x11Notice->setWordWrap(true);
@@ -452,6 +514,7 @@ void MainWindow::buildUi() {
 }
 
 bool MainWindow::hasPendingChanges() const {
+    if (!pendingLayout_.isEmpty()) return true;
     for (auto it = pendingScales_.cbegin(); it != pendingScales_.cend(); ++it) {
         const OutputState *o = observedSnapshot_.findOutputByName(it.key());
         if (!o || !o->active) continue;
@@ -527,7 +590,35 @@ void MainWindow::syncUiFromState() {
         }
     }
 
-    canvasWidget_->setSnapshotAndPending(observedSnapshot_, pendingScales_, selectedOutputName_);
+    if (!pendingLayout_.isEmpty() &&
+        pendingLayout_.topologySignature != observedSnapshot_.topologySignature())
+        pendingLayout_ = {};
+    DisplaySnapshot preview = observedSnapshot_;
+    const auto active = preview.activeOutputs();
+    layoutHint_->setVisible(canModify && active.size() > 1);
+    layoutHint_->setText(pendingLayout_.placements.isEmpty()
+        ? canvasWidget_->accessibleDescription()
+        : tr("Prévia da disposição. Use Aplicar para testar ou Cancelar para descartar."));
+    bool validPreview = true;
+    if (canModify && hasPendingChanges() && !rollbackManager_->isTransactionActive()) {
+        const auto planned = LayoutManager::buildScalePlan(observedSnapshot_, pendingScales_, true, pendingLayout_);
+        if (planned.status.ok()) {
+            for (const auto &op : planned.plan.crtcOps) {
+                for (auto &output : preview.outputs) {
+                    if (!op.outputNames.contains(output.name)) continue;
+                    output.logicalRect = op.targetLogicalRect;
+                    if (const auto *mode = output.findMode(op.modeId)) {
+                        output.physicalSize = {mode->width, mode->height};
+                    }
+                }
+            }
+        } else {
+            validPreview = false;
+            warningBannerLabel_->setText(planned.status.message);
+            warningBannerFrame_->setVisible(true);
+        }
+    }
+    canvasWidget_->setSnapshotAndPending(preview, pendingScales_, selectedOutputName_);
     syncSelectedMonitorControls();
 
     updatingControls_ = true;
@@ -536,7 +627,7 @@ void MainWindow::syncUiFromState() {
 
     const bool pending = hasPendingChanges();
     btnDiscard_->setEnabled(pending);
-    btnApply_->setEnabled(canModify && pending && !rollbackManager_->isTransactionActive());
+    btnApply_->setEnabled(canModify && validPreview && pending && !rollbackManager_->isTransactionActive());
     btnReset100_->setEnabled(canModify && !observedSnapshot_.activeOutputs().empty() &&
                              !rollbackManager_->isTransactionActive());
 
@@ -550,6 +641,10 @@ void MainWindow::syncSelectedMonitorControls() {
 
     QString denyReason;
     const bool canModifySession = backend_->canModifyDisplay(&denyReason);
+    brightness_->selectOutput(backend_->backendName() == QStringLiteral("XRandR") ? sel : nullptr,
+                              canModifySession && !rollbackManager_->isTransactionActive());
+    modeCombo_->clear();
+    modeCombo_->setEnabled(false);
 
     if (!sel) {
         monitorTitleLabel_->setText(tr("Nenhum monitor selecionado"));
@@ -612,6 +707,17 @@ void MainWindow::syncSelectedMonitorControls() {
     monitorAlertLabel_->setText(alerts.join(QLatin1Char('\n')));
 
     const bool editable = canModifySession && sel->active && !sel->isMirrored && !sel->sharesCrtc;
+    const auto selectedMode = pendingLayout_.modes.value(sel->name, sel->currentModeId);
+    int selectedIndex = -1;
+    for (const auto &mode : sel->modes) {
+        modeCombo_->addItem(QStringLiteral("%1 × %2 · %3 Hz")
+                                .arg(mode.width).arg(mode.height).arg(mode.refreshHz, 0, 'f', 2),
+                            QVariant::fromValue<qulonglong>(mode.id));
+        if (mode.id == selectedMode) selectedIndex = modeCombo_->count() - 1;
+    }
+    modeCombo_->setCurrentIndex(selectedIndex);
+    modeCombo_->setEnabled(editable && !rollbackManager_->isTransactionActive() &&
+                           sel->findMode(sel->currentModeId) && modeCombo_->count() > 1);
     scaleSpinBox_->setEnabled(editable);
     scaleSlider_->setEnabled(editable);
 
@@ -635,9 +741,12 @@ void MainWindow::syncSelectedMonitorControls() {
     }
 
     if (sel->active) {
-        const Matrix3x3 projMat = Matrix3x3::fromScalePercent(proposedPct);
+        const Matrix3x3 projMat = pendingScales_.contains(sel->name)
+                                      ? Matrix3x3::fromScalePercent(proposedPct) : sel->currentTransform;
+        const auto *mode = sel->findMode(selectedMode);
         const QSize projSize =
-            ScaleMath::computeLogicalSize(sel->physicalSize, sel->rotation, projMat);
+            ScaleMath::computeLogicalSize(mode ? QSize(mode->width, mode->height) : sel->physicalSize,
+                                          sel->rotation, projMat);
         projectedAreaLabel_->setText(
             tr("(fator RandR %1 · área lógica %2 × %3)")
                 .arg(projMat.m[0][0], 0, 'f', 4)
@@ -684,12 +793,14 @@ void MainWindow::onProposedScaleEdited(int newPercent) {
 
 void MainWindow::onDiscardPendingClicked() {
     pendingScales_.clear();
+    pendingLayout_ = {};
     pendingProfileId_.clear();
     syncUiFromState();
 }
 
 void MainWindow::onReset100Clicked() {
     pendingScales_.clear();
+    pendingLayout_ = {};
     pendingProfileId_.clear();
     for (const auto &o : observedSnapshot_.activeOutputs()) {
         if (!o.isMirrored && !o.sharesCrtc) {
@@ -724,20 +835,21 @@ void MainWindow::onApplyPendingClicked() {
         }
     }
 
-    executeScaleTransactionWithModal(pendingScales_, pendingProfileId_);
+    executeScaleTransactionWithModal(pendingScales_, pendingProfileId_, pendingLayout_);
 }
 
 void MainWindow::executeScaleTransactionWithModal(const QMap<QString, int> &targetScales,
-                                                  const QString &profileId) {
-    if (targetScales.isEmpty()) {
+                                                  const QString &profileId,
+                                                  const LayoutDraft &layout) {
+    if (targetScales.isEmpty() && layout.isEmpty()) {
         return;
     }
     pendingProfileId_ = profileId;
 
     const ResultStatus res =
-        rollbackManager_->beginScaleTransaction(targetScales, kConfirmationTimeoutSeconds, true);
+        rollbackManager_->beginScaleTransaction(targetScales, kConfirmationTimeoutSeconds, true, layout);
     if (!res.ok()) {
-        DDialog err(tr("Não foi possível aplicar a escala"), res.message, this);
+        DDialog err(tr("Não foi possível aplicar a configuração de telas"), res.message, this);
         err.setIcon(QIcon(QStringLiteral(":/icons/app.svg")));
         err.addButton(tr("OK"), true, DDialog::ButtonWarning);
         err.exec();
@@ -759,6 +871,7 @@ void MainWindow::executeScaleTransactionWithModal(const QMap<QString, int> &targ
 void MainWindow::onTransactionConfirmed(const DisplaySnapshot &confirmedSnapshot) {
     observedSnapshot_ = confirmedSnapshot;
     pendingScales_.clear();
+    pendingLayout_ = {};
     configManager_->recordConfirmedState(confirmedSnapshot, pendingProfileId_);
     lastAutoHandledTopologySig_ = confirmedSnapshot.topologySignature();
     pendingProfileId_.clear();
@@ -766,7 +879,7 @@ void MainWindow::onTransactionConfirmed(const DisplaySnapshot &confirmedSnapshot
     syncUiFromState();
     if (isVisible()) {
         sendMessage(QIcon(QStringLiteral(":/icons/app.svg")),
-                    tr("Escala confirmada e salva com sucesso."));
+                     tr("Configuração de telas confirmada."));
     }
 }
 
@@ -774,6 +887,7 @@ void MainWindow::onTransactionReverted(const QString &reason,
                                        const DisplaySnapshot &restoredSnapshot) {
     observedSnapshot_ = restoredSnapshot;
     pendingScales_.clear();
+    pendingLayout_ = {};
     pendingProfileId_.clear();
     syncUiFromState();
 
@@ -821,6 +935,7 @@ void MainWindow::onLoadProfileIntoPlanClicked() {
     }
 
     pendingScales_.clear();
+    pendingLayout_ = {};
     for (auto it = res.targetScalesByOutputName.cbegin();
          it != res.targetScalesByOutputName.cend();
          ++it) {
@@ -937,7 +1052,7 @@ void MainWindow::onOpenSettingsDialog() {
                        this);
     connect(&dlg, &SettingsDialog::settingsSaved, this, [this](const AppSettings &) {
         syncUiFromState();
-        sendMessage(QIcon(QStringLiteral(":/icons/app.svg")), tr("Preferências atualizadas."));
+        updateGlobalShortcut();
     });
     connect(&dlg, &SettingsDialog::profilesUpdated, this, [this]() {
         populateProfilesCombo();
@@ -1064,6 +1179,18 @@ void MainWindow::activateAndRaise() {
     showNormal();
     raise();
     activateWindow();
+}
+
+void MainWindow::updateGlobalShortcut() {
+    const bool enabled = configManager_->settings().globalShortcutEnabled;
+    if (enabled && (backend_->detectSessionKind() != SessionKind::X11Native ||
+                    QGuiApplication::platformName() != QStringLiteral("xcb"))) {
+        shortcut_->setEnabled(false);
+        sendMessage(windowIcon(), tr("Atalho global disponível somente em X11 nativo."));
+        return;
+    }
+    const QString error = shortcut_->setEnabled(enabled);
+    if (!error.isEmpty()) sendMessage(windowIcon(), error);
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {

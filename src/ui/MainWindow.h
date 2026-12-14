@@ -24,6 +24,9 @@
 
 namespace dscale {
 
+class DdcBrightnessWidget;
+class GlobalShortcut;
+
 class MainWindow : public Dtk::Widget::DMainWindow {
     Q_OBJECT
 
@@ -77,12 +80,14 @@ private Q_SLOTS:
 
 private:
     void buildUi();
+    void updateGlobalShortcut();
     void buildTitlebarMenu();
     void syncUiFromState();
     void syncSelectedMonitorControls();
     void populateProfilesCombo();
     void executeScaleTransactionWithModal(const QMap<QString, int> &targetScales,
-                                          const QString &profileId = QString());
+                                          const QString &profileId = QString(),
+                                          const LayoutDraft &layout = {});
     void maybeRunStartupOrHotplugAutomation(bool isInitialStartup);
 
     DisplayBackend *backend_{nullptr};
@@ -94,6 +99,8 @@ private:
 
     DisplaySnapshot observedSnapshot_;
     QMap<QString, int> pendingScales_;
+    LayoutDraft pendingLayout_;
+    Dtk::Widget::DLabel *layoutHint_{nullptr};
     QString selectedOutputName_;
     QString pendingProfileId_;
     QString lastAutoHandledTopologySig_;
@@ -116,6 +123,9 @@ private:
     std::vector<Dtk::Widget::DPushButton *> presetButtons_;
 
     QComboBox *profilesCombo_{nullptr};
+    QComboBox *modeCombo_{nullptr};
+    DdcBrightnessWidget *brightness_{nullptr};
+    GlobalShortcut *shortcut_{nullptr};
     Dtk::Widget::DPushButton *btnLoadProfile_{nullptr};
     Dtk::Widget::DSwitchButton *swAutoHotplug_{nullptr};
 

@@ -2,6 +2,7 @@
 
 #include "backend/DisplayBackend.h"
 #include "core/EventWatcher.h"
+#include "core/LayoutManager.h"
 
 #include <QElapsedTimer>
 #include <QLocalServer>
@@ -37,7 +38,8 @@ public:
     // the confirmation countdown (default 15s). Does NOT persist anything until confirm()!
     ResultStatus beginScaleTransaction(const QMap<QString, int> &requestedScales,
                                        int timeoutSeconds = kConfirmationTimeoutSeconds,
-                                       bool allowOverwriteCustomMatrix = true);
+                                       bool allowOverwriteCustomMatrix = true,
+                                       const LayoutDraft &layout = {});
 
     ResultStatus confirmTransaction();
     ResultStatus revertTransaction(const QString &reason = QString());

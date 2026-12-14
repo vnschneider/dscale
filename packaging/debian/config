@@ -3,8 +3,9 @@ set -e
 
 . /usr/share/debconf/confmodule
 
-# Ask only when purging or configuring debconf preferences
-db_input medium dscale/purge_user_profiles || true
-db_go || true
+if [ "$1" = configure ] && [ -z "${2:-}" ]; then
+    db_input high dscale/install_welcome || true
+    db_go || true
+fi
 
 exit 0

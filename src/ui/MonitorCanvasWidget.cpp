@@ -4,11 +4,13 @@
 #include <DPaletteHelper>
 
 #include <QKeyEvent>
+#include <QApplication>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QToolTip>
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 DGUI_USE_NAMESPACE
@@ -27,6 +29,11 @@ MonitorCanvasWidget::MonitorCanvasWidget(QWidget *parent) : QWidget(parent) {
 void MonitorCanvasWidget::setSnapshotAndPending(const DisplaySnapshot &snapshot,
                                                 const QMap<QString, int> &pendingScales,
                                                 const QString &selectedOutputName) {
+    if (snapshot.topologySignature() != snapshot_.topologySignature()) {
+        dragSource_.clear();
+        keyboardSource_.clear();
+        dragging_ = false;
+    }
     snapshot_ = snapshot;
     pendingScales_ = pendingScales;
     selectedOutputName_ = selectedOutputName;
@@ -163,6 +170,17 @@ void MonitorCanvasWidget::paintEvent(QPaintEvent * /*event*/) {
         p.setPen(QPen(border, borderWidth));
         p.drawPath(cardPath);
 
+        if (dragging_ && item.active && item.outputName != dragSource_ && item.rect.contains(dragPoint_)) {
+            const QRectF &r = item.rect;
+            p.setPen(QPen(accent, 5.0));
+            switch (nearestEdge(r, dragPoint_)) {
+            case Qt::LeftEdge: p.drawLine(r.topLeft(), r.bottomLeft()); break;
+            case Qt::RightEdge: p.drawLine(r.topRight(), r.bottomRight()); break;
+            case Qt::TopEdge: p.drawLine(r.topLeft(), r.topRight()); break;
+            case Qt::BottomEdge: p.drawLine(r.bottomLeft(), r.bottomRight()); break;
+            }
+        }
+
         if (isSelected && hasFocus()) {
             QPen focusPen(accent, 1.2, Qt::DashLine);
             p.setPen(focusPen);
@@ -249,6 +267,9 @@ void MonitorCanvasWidget::mousePressEvent(QMouseEvent *event) {
         const QPointF pos = event->position();
         for (const auto &item : hitItems_) {
             if (item.rect.contains(pos)) {
+                dragSource_ = item.active ? item.outputName : QString();
+                keyboardSource_.clear();
+                pressPoint_ = pos;
                 if (selectedOutputName_ != item.outputName) {
                     selectedOutputName_ = item.outputName;
                     Q_EMIT outputSelected(selectedOutputName_);
@@ -265,6 +286,16 @@ void MonitorCanvasWidget::mousePressEvent(QMouseEvent *event) {
 
 void MonitorCanvasWidget::mouseMoveEvent(QMouseEvent *event) {
     const QPointF pos = event->position();
+    if (!dragSource_.isEmpty() && event->buttons().testFlag(Qt::LeftButton) &&
+        (pos - pressPoint_).manhattanLength() >= QApplication::startDragDistance()) {
+        dragging_ = true;
+        dragPoint_ = pos;
+        setCursor(Qt::ClosedHandCursor);
+        QToolTip::hideText();
+        update();
+        event->accept();
+        return;
+    }
     QString hit;
     for (const auto &item : hitItems_) {
         if (item.rect.contains(pos)) {
@@ -298,6 +329,34 @@ void MonitorCanvasWidget::mouseMoveEvent(QMouseEvent *event) {
     QWidget::mouseMoveEvent(event);
 }
 
+Qt::Edge MonitorCanvasWidget::nearestEdge(const QRectF &rect, const QPointF &pos) {
+    const QPointF delta = pos - rect.center();
+    if (std::abs(delta.x()) / rect.width() >= std::abs(delta.y()) / rect.height())
+        return delta.x() < 0 ? Qt::LeftEdge : Qt::RightEdge;
+    return delta.y() < 0 ? Qt::TopEdge : Qt::BottomEdge;
+}
+
+void MonitorCanvasWidget::mouseReleaseEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton) {
+        const QString source = dragSource_;
+        dragSource_.clear();
+        const bool drop = dragging_;
+        dragging_ = false;
+        unsetCursor();
+        update();
+        if (drop) {
+            for (const auto &item : hitItems_) {
+                if (item.active && item.outputName != source && item.rect.contains(event->position())) {
+                    const QString anchor = item.outputName;
+                    Q_EMIT placementRequested(source, anchor, nearestEdge(item.rect, event->position()));
+                    break;
+                }
+            }
+        }
+    }
+    QWidget::mouseReleaseEvent(event);
+}
+
 void MonitorCanvasWidget::leaveEvent(QEvent *event) {
     if (!hoveredOutputName_.isEmpty()) {
         hoveredOutputName_.clear();
@@ -326,6 +385,39 @@ void MonitorCanvasWidget::cycleSelection(int delta) {
 }
 
 void MonitorCanvasWidget::keyPressEvent(QKeyEvent *event) {
+    if (event->key() == Qt::Key_Escape) {
+        keyboardSource_.clear();
+        dragSource_.clear();
+        dragging_ = false;
+        unsetCursor();
+        update();
+        event->accept();
+        return;
+    }
+    if (event->key() == Qt::Key_Space) {
+        keyboardSource_ = selectedOutputName_;
+        QToolTip::showText(mapToGlobal(rect().center()),
+                           tr("%1 marcada. Selecione a tela de referência com as setas.")
+                               .arg(keyboardSource_), this);
+        event->accept();
+        return;
+    }
+    if (event->modifiers() == Qt::ShiftModifier && !keyboardSource_.isEmpty() &&
+        keyboardSource_ != selectedOutputName_) {
+        Qt::Edge edge;
+        switch (event->key()) {
+        case Qt::Key_Left: edge = Qt::LeftEdge; break;
+        case Qt::Key_Right: edge = Qt::RightEdge; break;
+        case Qt::Key_Up: edge = Qt::TopEdge; break;
+        case Qt::Key_Down: edge = Qt::BottomEdge; break;
+        default: QWidget::keyPressEvent(event); return;
+        }
+        const QString source = keyboardSource_;
+        keyboardSource_.clear();
+        Q_EMIT placementRequested(source, selectedOutputName_, edge);
+        event->accept();
+        return;
+    }
     switch (event->key()) {
     case Qt::Key_Left:
     case Qt::Key_Up:

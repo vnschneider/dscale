@@ -18,7 +18,7 @@ ConfirmScaleDialog::ConfirmScaleDialog(RollbackManager *rollbackManager,
     setWindowFlag(Qt::WindowStaysOnTopHint, true);
     setMinimumWidth(440);
     setIcon(QIcon(QStringLiteral(":/icons/app.svg")));
-    setTitle(tr("Confirmar nova escala de exibição"));
+    setTitle(tr("Confirmar configuração de telas"));
     setWordWrapMessage(true);
     setOnButtonClickedClose(false);
 
@@ -62,7 +62,7 @@ ConfirmScaleDialog::ConfirmScaleDialog(RollbackManager *rollbackManager,
 
 void ConfirmScaleDialog::updateCountdownText(int remainingSeconds) {
     setMessage(warningHeader_ +
-               tr("Deseja manter esta configuração de escala?\n"
+               tr("Deseja manter esta configuração de telas?\n"
                   "A configuração anterior será restaurada automaticamente em %1 s.")
                    .arg(std::max(0, remainingSeconds)));
 }

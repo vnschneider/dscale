@@ -1,3 +1,31 @@
+Template: dscale/install_welcome
+Type: note
+Description: DScale — Suas telas. Sua escala.
+ Gerenciador de escala por monitor para Deepin em sessões X11.
+ Projeto independente criado por vnschneider.
+ .
+ Obrigado às comunidades Deepin, Qt, X.Org e às pessoas que testam e
+ contribuem com o projeto.
+ .
+ A instalação adiciona o aplicativo ao menu e preserva suas preferências
+ e a configuração atual dos monitores. Aguarde a conclusão do instalador
+ antes de abrir o DScale.
+ .
+ Projeto e código-fonte: https://github.com/vnschneider/dscale
+
+Template: dscale/install_complete
+Type: note
+Description: DScale está instalado
+ Abra DScale no menu de aplicativos. Selecione um monitor, escolha uma
+ escala e confira a prévia. Clique em Aplicar para testar. Se não confirmar,
+ o arranjo anterior será restaurado automaticamente após 15 segundos.
+ .
+ Em Preferências você pode escolher iniciar com a sessão. O DScale consulta
+ novas versões quando está em execução e oferece o changelog e a atualização.
+ .
+ Se o DScale já estiver aberto após uma atualização, saia pelo menu da
+ bandeja e abra-o novamente para usar a versão instalada.
+
 Template: dscale/purge_user_profiles
 Type: boolean
 Default: false

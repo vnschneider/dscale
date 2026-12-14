@@ -15,9 +15,17 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 option(DSCALE_BUILD_UI "Build native DTK6 desktop GUI and system tray targets" ON)
+option(DSCALE_BUILD_DOCK "Build the optional Deepin 25 dde-shell dock applet" OFF)
+option(DSCALE_BUILD_CONTROL_CENTER "Build the optional Deepin 25 Control Center page" OFF)
 
 include(GNUInstallDirs)
 include(CTest)
+if(DSCALE_BUILD_CONTROL_CENTER AND NOT DSCALE_BUILD_UI)
+    message(FATAL_ERROR "The Control Center page requires the DScale desktop application")
+endif()
+if(DSCALE_BUILD_DOCK AND NOT DSCALE_BUILD_UI)
+    message(FATAL_ERROR "The dock applet requires the DScale desktop application")
+endif()
 
 if(DSCALE_BUILD_UI)
     find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network DBus Svg LinguistTools Test)
@@ -94,6 +102,10 @@ if(DSCALE_BUILD_UI)
         src/ui/ProfilesDialog.cpp
         src/ui/MainWindow.h
         src/ui/MainWindow.cpp
+        src/ui/UpdateNotice.cpp
+        src/ui/DdcBrightnessWidget.h
+        src/ui/DdcBrightnessWidget.cpp
+        src/ui/GlobalShortcut.cpp
         src/tray/TrayManager.h
         src/tray/TrayManager.cpp
         resources/dscale.qrc
@@ -103,7 +115,9 @@ if(DSCALE_BUILD_UI)
         ${CMAKE_CURRENT_SOURCE_DIR}/src
     )
 
+    pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
     target_link_libraries(dscale_ui PUBLIC
+        PkgConfig::XCB
         dscale_core
         Dtk6::Widget
         Dtk6::Gui
@@ -145,10 +159,17 @@ if(DSCALE_BUILD_UI)
     add_executable(dscale
         src/main.cpp
     )
+    target_compile_definitions(dscale PRIVATE DSCALE_VERSION="${PROJECT_VERSION}")
     target_link_libraries(dscale PRIVATE dscale_ui)
     add_dependencies(dscale dscale_translations dscale_icons dscale-watchdog)
 
     # 7. Installation rules (FHS / Debian / Freedesktop compliant)
+    if(DSCALE_BUILD_DOCK)
+        add_subdirectory(src/dock)
+    endif()
+    if(DSCALE_BUILD_CONTROL_CENTER)
+        add_subdirectory(src/control-center)
+    endif()
     install(TARGETS dscale
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     )
@@ -205,6 +226,14 @@ if(BUILD_TESTING)
         add_executable(test_ui_desktop tests/test_ui_desktop.cpp)
         target_link_libraries(test_ui_desktop PRIVATE dscale_ui Qt6::Test)
         add_test(NAME test_ui_desktop COMMAND test_ui_desktop)
+        find_program(XVFB_RUN xvfb-run)
+        find_program(XDOTOOL xdotool)
+        if(XVFB_RUN AND XDOTOOL)
+            add_test(NAME test_global_shortcut COMMAND ${XVFB_RUN} -a
+                $<TARGET_FILE:test_ui_desktop> testGlobalShortcutRegistration testGlobalShortcutRaisesHiddenWindow)
+            set_tests_properties(test_global_shortcut PROPERTIES
+                ENVIRONMENT "QT_QPA_PLATFORM=xcb;DSCALE_SHORTCUT_TEST_XVFB=1")
+        endif()
         set_tests_properties(test_ui_desktop PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen:size=1920x1200;DSCALE_WATCHDOG_BIN=$<TARGET_FILE:dscale-watchdog>"
         )

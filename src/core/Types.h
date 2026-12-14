@@ -151,6 +151,7 @@ struct OutputState {
     PanningInfo panning;
     EdidInfo edid;
     std::vector<ModeInfo> modes;
+    const ModeInfo *findMode(uint64_t id) const;
     std::vector<uint64_t> possibleCrtcs;
 
     // Populated by inventory / MonitorManager

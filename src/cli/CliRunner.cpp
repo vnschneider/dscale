@@ -90,7 +90,7 @@ bool CliRunner::isHeadlessCliInvocation(const QStringList &args) {
 
 QString CliRunner::helpText() {
     return QStringLiteral(
-        "DScale 0.1.0 — Suas telas. Sua escala.\n"
+        "DScale — Suas telas. Sua escala.\n"
         "Gerenciador nativo de escalas de monitores por transformação XRandR (X11).\n\n"
         "Uso:\n"
         "  dscale                         Abre a interface gráfica nativa (DTK)\n"
@@ -183,7 +183,7 @@ CliOutcome CliRunner::execute(const QStringList &args,
     }
 
     if (wantVersion) {
-        out << "dscale 0.1.0\n";
+        out << "dscale " << QCoreApplication::applicationVersion() << '\n';
         out.flush();
         return {CliDispatchMode::HandledExit, 0, false, false};
     }
@@ -302,7 +302,7 @@ CliOutcome CliRunner::execute(const QStringList &args,
 
     if (wantDiagnose) {
         QJsonObject diag;
-        diag[QStringLiteral("application")] = QStringLiteral("dscale 0.1.0");
+        diag[QStringLiteral("application")] = QStringLiteral("dscale %1").arg(QCoreApplication::applicationVersion());
         diag[QStringLiteral("backend")] = backend->backendName();
         diag[QStringLiteral("canModifyDisplay")] = backend->canModifyDisplay();
         diag[QStringLiteral("xdgSessionType")] = qEnvironmentVariable("XDG_SESSION_TYPE");

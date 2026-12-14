@@ -4,6 +4,7 @@
 #include "core/ProfileManager.h"
 #include "core/SingleInstanceIpc.h"
 #include "ui/MainWindow.h"
+#include "ui/UpdateNotice.h"
 
 #include <DAboutDialog>
 #include <DApplication>
@@ -60,7 +61,7 @@ int main(int argc, char *argv[]) {
         QCoreApplication cliApp(argc, argv);
         cliApp.setOrganizationName(QStringLiteral("dscale"));
         cliApp.setApplicationName(QStringLiteral("dscale"));
-        cliApp.setApplicationVersion(QStringLiteral("0.1.0"));
+        cliApp.setApplicationVersion(QStringLiteral(DSCALE_VERSION));
         installTranslations(cliApp);
 
         const dscale::CliOutcome res = dscale::CliRunner::execute(cliApp.arguments());
@@ -72,7 +73,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName(QStringLiteral("dscale"));
     app.setApplicationDisplayName(QStringLiteral("DScale"));
     app.setProductName(QStringLiteral("DScale"));
-    app.setApplicationVersion(QStringLiteral("0.1.0"));
+    app.setApplicationVersion(QStringLiteral(DSCALE_VERSION));
     app.setProductIcon(QIcon(QStringLiteral(":/icons/app.svg")));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/app.svg")));
     app.setApplicationLicense(QStringLiteral("GPL-3.0-or-later"));
@@ -107,6 +108,7 @@ int main(int argc, char *argv[]) {
 
     dscale::XRandRBackend backend;
     dscale::MainWindow window(&backend, &configManager, &profileManager, outcome.isAutostartLaunch);
+    dscale::UpdateNotice updates(&window);
 
     ipc.startPrimaryServer([&window](const QJsonObject &req) {
         return window.handleIpcCommand(req);
